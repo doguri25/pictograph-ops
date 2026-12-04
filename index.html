@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>방과 후 해결사 3인방: 그림그래프 대작전</title>
   <link rel="stylesheet" href="assets/css/tailwind.css" />
   <script src="assets/vendor/confetti.browser.js"></script>
@@ -351,6 +351,16 @@
     }
     .picto-add-btn:active {
       transform: scale(0.94);
+    }
+
+    /* 태블릿·휴대폰에서 빠르게 두 번 누르면 화면이 확대되는 것(더블탭 확대)과
+       PC에서 연타할 때 글자가 파랗게 선택되는 것을 막는다 */
+    html, body { touch-action: manipulation; }
+    button, [data-action] {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
     }
 
     .scene-backdrop-wrap {
@@ -1826,17 +1836,17 @@
       const sum = state.tutIcons.reduce((a, b) => a + b, 0);
       return `text-sm sm:text-base font-black ${sum === state.tutTarget ? 'text-emerald-400' : 'text-amber-300'}`;
     }
-    function tutIconsHtml(popIdx = -1) {
+    function tutIconsHtml(pop = true) {
       if (state.tutIcons.length === 0) {
         return '<span class="text-xs text-slate-400">아래의 큰 그림·작은 그림 버튼을 눌러 배치해 보세요! (배치된 그림을 누르면 지워져요)</span>';
       }
-      return state.tutIcons.map((val, idx) => `<button data-action="tut-remove" data-idx="${idx}" title="클릭해서 삭제" class="${idx === popIdx ? 'icon-pop ' : ''}hover:scale-110 transition focus:outline-none">${getPictoSVG('tutorial', val, val === 10 ? 42 : 24)}</button>`).join('');
+      return state.tutIcons.map((val, idx) => `<button data-action="tut-remove" data-idx="${idx}" title="클릭해서 삭제" class="${pop ? 'icon-pop ' : ''}hover:scale-110 transition focus:outline-none">${getPictoSVG('tutorial', val, val === 10 ? 42 : 24)}</button>`).join('');
     }
-    function refreshTutorial(popIdx = -1) {
+    function refreshTutorial(pop = true) {
       const box = document.querySelector('[data-tut-icons]');
       const sumEl = document.querySelector('[data-tut-sum]');
       if (!box || !sumEl) { render(); return; }
-      box.innerHTML = tutIconsHtml(popIdx);
+      box.innerHTML = tutIconsHtml(pop);
       sumEl.className = tutSumClass();
       sumEl.textContent = `${state.tutIcons.reduce((a, b) => a + b, 0)}명`;
     }
@@ -2071,8 +2081,8 @@
       const errMsg = state.rowErrors[item.id] || '';
       return errMsg ? `<div class="mt-2 text-xs font-bold text-rose-300">⚠ 서윤: ${errMsg}</div>` : '';
     }
-    // popIdx: 방금 넣은 그림의 원래 순번 — 그 그림 하나만 톡 튀어나오는 효과를 준다
-    function graphIconsHtml(ep, item, popIdx = -1) {
+    // pop: 이 줄의 그림들이 톡 튀어나오는 효과(예전과 같은 효과)를 줄지
+    function graphIconsHtml(ep, item, pop = true) {
       const icons = state.graphData[item.id] || [];
       if (icons.length === 0) {
         return '<span class="text-xs text-slate-500">위 그림 버튼을 눌러 알맞은 크기의 그림을 배치하세요 (누르면 삭제)</span>';
@@ -2081,17 +2091,17 @@
         .sort((a, b) => b.val - a.val)
         .map(ic => {
           const uDef = ep.units.find(u => u.value === ic.val) || { px: 24 };
-          return `<button data-action="graph-remove" data-id="${item.id}" data-idx="${ic.origIdx}" title="클릭해서 1개 제거" class="${ic.origIdx === popIdx ? 'icon-pop ' : ''}hover:scale-110 transition focus:outline-none">${getPictoSVG(ep.theme, ic.val, uDef.px)}</button>`;
+          return `<button data-action="graph-remove" data-id="${item.id}" data-idx="${ic.origIdx}" title="클릭해서 1개 제거" class="${pop ? 'icon-pop ' : ''}hover:scale-110 transition focus:outline-none">${getPictoSVG(ep.theme, ic.val, uDef.px)}</button>`;
         }).join('');
     }
-    function refreshGraphRow(id, popIdx = -1) {
+    function refreshGraphRow(id, pop = true) {
       const ep = EPISODES[state.epIndex];
       const item = ep.items.find(x => x.id === id);
       const row = document.querySelector(`[data-graph-row="${id}"]`);
       if (!item || !row) { render(); return; }
       row.className = graphRowClass(item);
       row.querySelector('[data-row-hint]').innerHTML = graphHintBadgeHtml(ep, item);
-      row.querySelector('[data-row-icons]').innerHTML = graphIconsHtml(ep, item, popIdx);
+      row.querySelector('[data-row-icons]').innerHTML = graphIconsHtml(ep, item, pop);
       row.querySelector('[data-row-err]').innerHTML = graphErrHtml(item);
       const cell = document.querySelector(`[data-graph-cell="${id}"]`);
       if (cell) cell.className = graphCellClass(item);
@@ -2814,8 +2824,7 @@
           state.tutIcons.sort((a, b) => b - a);
           SFX.addIcon(val);
           state.tutDone = false;
-          // 큰 그림이 앞쪽에 모이므로, 새로 넣은 그림은 같은 크기 그림들 중 맨 끝에 있다
-          refreshTutorial(val === 10 ? state.tutIcons.filter(v => v === 10).length - 1 : state.tutIcons.length - 1);
+          refreshTutorial();
         }
       } else if (action === 'tut-remove') {
         const idx = Number(btn.dataset.idx);
@@ -2916,7 +2925,7 @@
         state.showHintNumbers = !state.showHintNumbers;
         btn.className = hintToggleClass();
         btn.textContent = hintToggleLabel();
-        EPISODES[state.epIndex].items.forEach(it => refreshGraphRow(it.id));
+        EPISODES[state.epIndex].items.forEach(it => refreshGraphRow(it.id, false));
       } else if (action === 'graph-add') {
         const id = btn.dataset.id;
         const val = Number(btn.dataset.val);
@@ -2940,7 +2949,7 @@
         state.graphData[id] = list;
         delete state.rowErrors[id];
         SFX.addIcon(val);
-        refreshGraphRow(id, list.length - 1);
+        refreshGraphRow(id);
       } else if (action === 'graph-remove') {
         const id = btn.dataset.id;
         const idx = Number(btn.dataset.idx);

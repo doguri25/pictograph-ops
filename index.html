@@ -1,0 +1,3000 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>방과 후 해결사 3인방: 그림그래프 대작전</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/vendor/confetti.browser.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap');
+
+    :root {
+      --bg-deep: #090d18;
+      --cyan: #00e5ff;
+      --violet: #c084fc;
+      --amber: #ff9f1c;
+      --emerald: #10b981;
+      --rose: #fb7185;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+    }
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-deep);
+      color: #f1f5f9;
+      min-height: 100svh;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(0, 229, 255, 0.12), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(192, 132, 252, 0.12), transparent 40%),
+        linear-gradient(rgba(0, 229, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    }
+
+    .font-display {
+      font-family: 'Black Han Sans', 'Noto Sans KR', sans-serif;
+      letter-spacing: 0.02em;
+    }
+
+    /* Closers / Cyphers stylish chamfered panels & slanted accents */
+    .cyber-panel {
+      background: linear-gradient(145deg, rgba(16, 23, 42, 0.92), rgba(10, 15, 30, 0.95));
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    }
+
+    .cyber-panel-violet {
+      border-color: rgba(192, 132, 252, 0.45);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5), 0 0 22px rgba(192, 132, 252, 0.14);
+    }
+
+    .cyber-panel-amber {
+      border-color: rgba(255, 159, 28, 0.45);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5), 0 0 22px rgba(255, 159, 28, 0.14);
+    }
+
+    .slant-btn {
+      transform: skewX(-10deg);
+      transition: all 0.16s ease;
+      min-height: 40px;
+    }
+    .slant-btn > span, .slant-btn > div {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      transform: skewX(10deg);
+    }
+    @media (hover: hover) {
+      .slant-btn:hover:not(:disabled) {
+        transform: skewX(-10deg) translateY(-2px);
+        filter: brightness(1.12);
+      }
+      .quiz-opt-btn:hover:not(:disabled) {
+        border-color: #22d3ee;
+        background-color: #1e293b;
+      }
+    }
+
+    /* Closers-style dramatic full-width diagonal Episode Splash Ribbon */
+    @keyframes epOverlayFade {
+      0%   { opacity: 0; }
+      12%  { opacity: 1; }
+      82%  { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    @keyframes epBandSlice {
+      0%   { transform: skewY(-4deg) translateX(-18%) scaleY(0.15); opacity: 0; }
+      16%  { transform: skewY(-4deg) translateX(0%) scaleY(1); opacity: 1; }
+      82%  { transform: skewY(-4deg) translateX(0%) scaleY(1); opacity: 1; }
+      100% { transform: skewY(-4deg) translateX(12%) scaleY(0.25); opacity: 0; }
+    }
+    .ep-splash-overlay {
+      animation: epOverlayFade 2.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .ep-splash-band {
+      background:
+        repeating-linear-gradient(
+          -20deg,
+          rgba(255, 255, 255, 0.06) 0px,
+          rgba(255, 255, 255, 0.06) 3px,
+          transparent 3px,
+          transparent 16px
+        ),
+        linear-gradient(90deg, rgba(9, 13, 24, 0.96) 0%, rgba(18, 28, 54, 0.94) 50%, rgba(9, 13, 24, 0.96) 100%);
+      animation: epBandSlice 2.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .slant-btn:active:not(:disabled) {
+      transform: skewX(-10deg) translateY(0px) scale(0.98);
+    }
+    .slant-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .slant-badge {
+      display: inline-block;
+      transform: skewX(-12deg);
+    }
+    .slant-badge > span {
+      display: inline-block;
+      transform: skewX(12deg);
+    }
+
+    /* =========================================================================
+       RESPONSIVE VISUAL NOVEL STAGE (Mobile Portrait/Landscape, Tablet, Desktop)
+       ========================================================================= */
+    .vn-stage {
+      position: relative;
+      width: 100%;
+      height: clamp(410px, 68svh, 560px);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+      background-color: #0b1020;
+    }
+
+    .vn-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      transition: background-image 0.55s ease, transform 0.7s ease;
+    }
+    .vn-bg-vignette {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(9,13,24,0.34) 0%, rgba(9,13,24,0.06) 35%, rgba(9,13,24,0.52) 70%, rgba(9,13,24,0.95) 100%);
+      pointer-events: none;
+    }
+
+    /* Free-standing transparent anime sprites scaled fluidly to stage height */
+    .vn-sprite {
+      position: absolute;
+      bottom: 24%;
+      width: auto;
+      max-width: 48%;
+      object-fit: contain;
+      object-position: bottom center;
+      pointer-events: none;
+      user-select: none;
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.65));
+      transform-origin: bottom center;
+    }
+    .vn-sprite.inactive {
+      filter: brightness(0.55) saturate(0.75) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.5));
+      z-index: 10;
+    }
+    .vn-sprite.active {
+      z-index: 20;
+    }
+
+    /* Shot modes: full (전신상) vs bust (반신상) — fluid % heights prevent clipping! */
+    .vn-sprite.shot-full {
+      height: 68%;
+      bottom: 24%;
+    }
+    .vn-sprite.shot-bust {
+      height: 86%;
+      bottom: 6%;
+    }
+
+    /* Closers / Cyphers dramatic diagonal Face Close-up Cut-In (얼굴만 클로즈업) */
+    .vn-closeup-strip {
+      position: absolute;
+      left: -4%;
+      right: -4%;
+      top: 14%;
+      height: 36%;
+      min-height: 135px;
+      max-height: 195px;
+      transform: skewY(-2.5deg);
+      overflow: hidden;
+      z-index: 25;
+      border-top: 3px solid var(--cutin-color, #00e5ff);
+      border-bottom: 3px solid var(--cutin-color, #00e5ff);
+      background:
+        repeating-linear-gradient(
+          -18deg,
+          rgba(255, 255, 255, 0.06) 0px,
+          rgba(255, 255, 255, 0.06) 2px,
+          transparent 2px,
+          transparent 14px
+        ),
+        linear-gradient(90deg, rgba(9, 13, 24, 0.92), rgba(18, 28, 52, 0.72), rgba(9, 13, 24, 0.92));
+      box-shadow: 0 0 35px rgba(0, 0, 0, 0.75);
+      animation: cutinSlide 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .vn-closeup-face {
+      position: absolute;
+      left: 50%;
+      top: -6%;
+      transform: translateX(-50%) skewY(2.5deg);
+      height: 255%;
+      width: auto;
+      filter: drop-shadow(0 0 22px var(--cutin-color, #00e5ff));
+      pointer-events: none;
+    }
+    @keyframes cutinSlide {
+      0% { transform: skewY(-2.5deg) scaleY(0.2); opacity: 0; }
+      100% { transform: skewY(-2.5deg) scaleY(1); opacity: 1; }
+    }
+
+    /* Mobile Portrait Adjustments (< 640px) */
+    @media (max-width: 639px) {
+      .vn-stage {
+        height: clamp(430px, 70svh, 520px);
+      }
+      .vn-sprite.shot-full {
+        height: 58%;
+        bottom: 32%;
+        max-width: 56%;
+      }
+      .vn-sprite.shot-bust {
+        height: 74%;
+        bottom: 18%;
+        max-width: 72%;
+      }
+    }
+
+    /* Mobile & Small Tablet Landscape Adjustments (short height!) */
+    @media (max-height: 560px) and (orientation: landscape) {
+      .vn-stage {
+        height: calc(100svh - 115px);
+        min-height: 280px;
+      }
+      .vn-sprite.shot-full {
+        height: 76%;
+        bottom: 16%;
+      }
+      .vn-sprite.shot-bust {
+        height: 92%;
+        bottom: 0%;
+      }
+      .vn-dialogue-box {
+        padding: 0.6rem 0.9rem !important;
+      }
+      .vn-dialogue-text {
+        min-height: 36px !important;
+        font-size: 0.88rem !important;
+        line-height: 1.4 !important;
+      }
+      .hero-trio-stage {
+        height: 230px !important;
+      }
+    }
+
+    /* Tablet Portrait & Landscape (640px - 1024px) */
+    @media (min-width: 640px) and (max-width: 1024px) {
+      .vn-stage {
+        height: clamp(440px, 64svh, 540px);
+      }
+    }
+
+    /* Expressive Sprite Motion Animations */
+    @keyframes vnEnter {
+      0% { opacity: 0; transform: translateY(20px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes vnBounce {
+      0%, 100% { transform: translateY(0); }
+      35% { transform: translateY(-14px); }
+      65% { transform: translateY(-4px); }
+      85% { transform: translateY(-8px); }
+    }
+    @keyframes vnShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-1deg); }
+      40% { transform: translateX(8px) rotate(1deg); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(4px); }
+    }
+    @keyframes vnLean {
+      0% { transform: scale(0.98) translateY(5px); }
+      100% { transform: scale(1.03) translateY(0); }
+    }
+    .anim-enter { animation: vnEnter 0.3s ease-out forwards; }
+    .anim-bounce { animation: vnBounce 0.55s ease-out forwards; }
+    .anim-shake { animation: vnShake 0.42s ease-out forwards; }
+    .anim-lean { animation: vnLean 0.35s ease-out forwards; }
+
+    @keyframes locBannerIn {
+      0% { opacity: 0; transform: translateX(-40px) skewX(-10deg); }
+      15% { opacity: 1; transform: translateX(0) skewX(-10deg); }
+      85% { opacity: 1; transform: translateX(0) skewX(-10deg); }
+      100% { opacity: 0; transform: translateX(20px) skewX(-10deg); }
+    }
+    .loc-shift-banner {
+      animation: locBannerIn 2.2s ease forwards;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+      70% { transform: scale(1.15) rotate(3deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .icon-pop {
+      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(0, 229, 255, 0.35); }
+      50% { box-shadow: 0 0 24px rgba(0, 229, 255, 0.75); }
+    }
+    .glow-cyan { animation: pulseGlow 2.2s infinite; }
+
+    /* Touch-friendly Picture-Only Add Buttons */
+    .picto-add-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 50px;
+      height: 50px;
+      padding: 4px 10px;
+      border-radius: 10px;
+      transition: all 0.15s ease;
+    }
+    .picto-add-btn:hover {
+      transform: translateY(-2px) scale(1.06);
+      filter: brightness(1.15);
+    }
+    .picto-add-btn:active {
+      transform: scale(0.94);
+    }
+
+    .scene-backdrop-wrap {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .scene-backdrop-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0.22;
+      filter: blur(1px);
+      pointer-events: none;
+    }
+
+    .scan-card {
+      position: relative;
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+    .scan-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(0, 229, 255, 0.14) 50%, transparent 70%);
+      transform: translateX(-120%);
+      transition: transform 0.6s ease;
+      pointer-events: none;
+    }
+    .scan-card:hover::after {
+      transform: translateX(120%);
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0b1020; }
+    ::-webkit-scrollbar-thumb { background: #263559; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #00e5ff; }
+  </style>
+</head>
+<body class="text-slate-100 antialiased selection:bg-cyan-400 selection:text-slate-950">
+
+  <!-- TOP TACTICAL HUD -->
+  <header class="sticky top-0 z-40 border-b border-cyan-500/25 bg-slate-950/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2 sm:px-5">
+      <button id="btn-home" class="flex items-center gap-2 text-left group focus:outline-none min-w-0">
+        <div class="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center bg-gradient-to-br from-cyan-400 to-violet-500 text-slate-950 font-black text-base sm:text-lg shadow-lg shadow-cyan-500/25" style="clip-path: polygon(15% 0, 100% 0, 85% 100%, 0 100%);">
+          3
+        </div>
+        <div class="truncate">
+          <div class="text-[9px] sm:text-[10px] font-bold tracking-widest text-cyan-400 uppercase leading-none truncate">PICTOGRAPH OPS · 초3 수학 6단원</div>
+          <div class="text-xs sm:text-base font-black tracking-tight text-white group-hover:text-cyan-300 transition truncate">방과 후 해결사 3인방</div>
+        </div>
+      </button>
+
+      <div class="hidden md:flex items-center gap-2.5">
+        <div class="flex items-center gap-2 rounded bg-slate-900/90 border border-slate-700/80 px-3 py-1">
+          <span class="text-[11px] font-bold text-slate-400">싱크로 점수</span>
+          <span id="hud-score" class="text-base font-black text-cyan-300 tabular-nums">0</span>
+        </div>
+        <div class="flex items-center gap-2 rounded bg-slate-900/90 border border-slate-700/80 px-3 py-1">
+          <span class="text-[11px] font-bold text-slate-400">콤보</span>
+          <span id="hud-combo" class="text-base font-black text-amber-400 tabular-nums">0</span>
+        </div>
+        <div class="flex items-center gap-1.5 rounded bg-slate-900/90 border border-slate-700/80 px-3 py-1">
+          <span class="text-[11px] font-bold text-slate-400">클리어</span>
+          <span id="hud-cleared" class="text-sm font-black text-emerald-400 tabular-nums">0 / 4</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btn-episodes" class="slant-btn rounded-sm border border-cyan-400/50 bg-cyan-500/15 px-2.5 sm:px-3 py-1 text-xs sm:text-sm font-bold text-cyan-200 hover:bg-cyan-500/25">
+          <span>에피소드</span>
+        </button>
+        <button id="btn-team" class="slant-btn rounded-sm border border-violet-400/50 bg-violet-500/15 px-2.5 sm:px-3 py-1 text-xs sm:text-sm font-bold text-violet-200 hover:bg-violet-500/25">
+          <span>팀원 도감</span>
+        </button>
+        <button id="btn-sound" title="효과음 켜기/끄기" class="rounded-sm border border-slate-600 bg-slate-800/80 px-2.5 py-1.5 text-xs sm:text-sm font-bold text-slate-200 hover:border-cyan-400">
+          🔊
+        </button>
+      </div>
+    </div>
+
+    <div class="flex md:hidden items-center justify-around border-t border-slate-800/80 bg-slate-900/80 px-3 py-1 text-[11px] sm:text-xs">
+      <div>점수 <strong id="hud-score-m" class="text-cyan-300 tabular-nums">0</strong></div>
+      <div>콤보 <strong id="hud-combo-m" class="text-amber-400 tabular-nums">0</strong></div>
+      <div>클리어 <strong id="hud-cleared-m" class="text-emerald-400 tabular-nums">0 / 4</strong></div>
+    </div>
+  </header>
+
+  <!-- MAIN STAGE CONTAINER -->
+  <main id="app-root" class="mx-auto max-w-6xl px-2.5 py-3 sm:px-5 sm:py-6"></main>
+
+  <!-- TOAST FEEDBACK -->
+  <div id="toast-box" class="pointer-events-none fixed bottom-4 left-1/2 z-50 -translate-x-1/2 opacity-0 transition-all duration-300 w-[90%] max-w-md text-center">
+    <div id="toast-inner" class="cyber-panel px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-2xl"></div>
+  </div>
+
+  <!-- CLOSERS-STYLE EPISODE TRANSITION RIBBON OVERLAY -->
+  <div id="ep-splash-root" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/70 backdrop-blur-[2px] cursor-pointer"></div>
+
+  <!-- MODAL OVERLAY -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-3 sm:p-4 backdrop-blur-sm">
+    <div class="cyber-panel relative max-h-[88svh] w-full max-w-3xl overflow-y-auto p-4 sm:p-6">
+      <div class="mb-4 flex items-center justify-between border-b border-slate-700/80 pb-3">
+        <h2 id="modal-title" class="text-base sm:text-xl font-black text-cyan-300"></h2>
+        <button id="modal-close" class="rounded bg-slate-800 px-3 py-1.5 text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-700 hover:text-white">닫기 ✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. BACKGROUNDS & BOX-FREE TRANSPARENT CHARACTER SPRITES
+    // =========================================================================
+    const BACKGROUNDS = {
+      hq:     { name: '방과 후 해결사 비밀 아지트', sub: '햇살초 동아리실 2층', img: 'assets/img/bg-hq.webp' },
+      school: { name: '햇살 초등학교 급식실',       sub: '본관 1층 급식소 & 복도', img: 'assets/img/bg-school.webp' },
+      bakery: { name: '동네 해바라기 빵집',         sub: '학교 앞 상점가 골목', img: 'assets/img/bg-bakery.webp' },
+      park:    { name: '초록빛 동네 공원',           sub: '느티나무 쉼터 & 들꽃 언덕', img: 'assets/img/bg-park.webp' },
+      library: { name: '햇살 어린이 도서관',         sub: '책 나눔 대축제 중앙 홀', img: 'assets/img/bg-library.webp' }
+    };
+
+    const CHARACTERS = {
+      hangyeol: {
+        id: 'hangyeol',
+        name: '한결',
+        role: 'LEADER · 추리 팀장',
+        color: '#00e5ff',
+        borderHex: '#00e5ff',
+        sprites: {
+          base:  'assets/img/hangyeol-base.webp',
+          think: 'assets/img/hangyeol-think.webp'
+        },
+        quote: '흩어진 숫자 속에 정답이 숨어 있어! 그림그래프로 한눈에 꿰뚫어 보자!',
+        bio: '방과 후 해결사 3인방의 든든한 리더. 사건이 생기면 가장 먼저 출동하고, 완성된 그림그래프를 보고 핵심 결론을 찾아낸다.'
+      },
+      seoyoon: {
+        id: 'seoyoon',
+        name: '서윤',
+        role: 'ANALYST · 그래프 분석가',
+        color: '#c084fc',
+        borderHex: '#c084fc',
+        sprites: {
+          base:  'assets/img/seoyoon-base.webp',
+          smile: 'assets/img/seoyoon-smile.webp'
+        },
+        quote: '큰 그림과 작은 그림이 얼마를 나타내는지 확인하는 게 분석의 기본이야.',
+        bio: '홀로그램 태블릿으로 어떤 데이터든 깔끔하게 정리하는 분석 담당. 그림그래프 원리 설명과 단위 계산 힌트를 책임진다.'
+      },
+      taeo: {
+        id: 'taeo',
+        name: '태오',
+        role: 'SCOUT · 현장 조사원',
+        color: '#ff9f1c',
+        borderHex: '#ff9f1c',
+        sprites: {
+          base:  'assets/img/taeo-base.webp',
+          cheer: 'assets/img/taeo-cheer.webp'
+        },
+        quote: '현장 조사라면 나한테 맡겨! 보드 타고 10분 만에 표 데이터 싹 다 모아올게!',
+        bio: '카메라와 스케이트보드로 학교와 동네를 누비는 행동파 조사원. 정확한 현장 숫자를 발로 뛰어 모아오는 일등 공신이다.'
+      }
+    };
+
+    function getCharSprite(charId, pose) {
+      const c = CHARACTERS[charId];
+      return c.sprites[pose] || c.sprites.base;
+    }
+
+    // =========================================================================
+    // 2. PURE PICTURE-ONLY PICTOGRAPH SVG ICONS (No numbers inside icons!)
+    // =========================================================================
+    function getPictoSVG(theme, unitValue, sizePx) {
+      if (theme === 'tutorial') {
+        const isBig = unitValue === 10;
+        const main = isBig ? '#00e5ff' : '#34d399';
+        const light = isBig ? '#ecfeff' : '#ecfdf5';
+        return `<svg width="${sizePx}" height="${sizePx}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <circle cx="24" cy="24" r="20" fill="${light}" stroke="${main}" stroke-width="3.2"/>
+          <polygon points="24,13 33,20 29.5,31 18.5,31 15,20" fill="${main}"/>
+          <path d="M24 4V13M42 18L33 20M36 40L29.5 31M12 40L18.5 31M6 18L15 20" stroke="${main}" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (theme === 'dessert') {
+        const isBig = unitValue === 10;
+        const frosting = isBig ? '#38bdf8' : '#fb7185';
+        const cup = isBig ? '#0284c7' : '#e11d48';
+        const cherry = isBig ? '#fde047' : '#fef08a';
+        return `<svg width="${sizePx}" height="${sizePx}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path d="M10 25C10 17 16 12 24 12C32 12 38 17 38 25H10Z" fill="${frosting}" stroke="#ffffff" stroke-width="2"/>
+          <path d="M12 25L16 40H32L36 25H12Z" fill="${cup}" stroke="#ffffff" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M20 25L21 40M28 25L27 40" stroke="rgba(255,255,255,0.45)" stroke-width="1.8"/>
+          <circle cx="24" cy="9.5" r="4.2" fill="${cherry}" stroke="#ffffff" stroke-width="1.5"/>
+        </svg>`;
+      }
+      if (theme === 'bakery') {
+        const isBig = unitValue === 10;
+        const body = isBig ? '#f59e0b' : '#fde047';
+        const stripe = isBig ? '#92400e' : '#a16207';
+        const rim = isBig ? '#fef3c7' : '#fef9c3';
+        return `<svg width="${sizePx}" height="${sizePx}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <ellipse cx="24" cy="25" rx="19" ry="13" fill="${body}" stroke="${rim}" stroke-width="2.4"/>
+          <path d="M14 16C17 21 17 29 14 34M24 12C26.5 20 26.5 30 24 38M34 16C31 21 31 29 34 34" stroke="${stripe}" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="19" cy="21" r="1.4" fill="#ffffff"/>
+          <circle cx="28" cy="22" r="1.4" fill="#ffffff"/>
+          <circle cx="24" cy="27" r="1.3" fill="#ffffff"/>
+        </svg>`;
+      }
+      if (theme === 'book') {
+        const pal = {
+          100: { cover: '#f59e0b', spine: '#b45309', page: '#fef9c3', rim: '#fde047', star: true },
+          10:  { cover: '#06b6d4', spine: '#0e7490', page: '#ecfeff', rim: '#a5f3fc', star: false },
+          1:   { cover: '#10b981', spine: '#047857', page: '#ecfdf5', rim: '#a7f3d0', star: false }
+        }[unitValue] || { cover: '#10b981', spine: '#047857', page: '#ecfdf5', rim: '#a7f3d0', star: false };
+        return `<svg width="${sizePx}" height="${sizePx}" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+          <rect x="10" y="9" width="34" height="38" rx="4" fill="${pal.cover}" stroke="${pal.rim}" stroke-width="2.6"/>
+          <rect x="10" y="9" width="9" height="38" rx="2" fill="${pal.spine}"/>
+          <rect x="23" y="16" width="16" height="8" rx="2" fill="${pal.page}"/>
+          <path d="M23 30H39M23 36H34" stroke="${pal.page}" stroke-width="2.4" stroke-linecap="round"/>
+          ${pal.star ? '<path d="M46 6L47.5 10.5L52 12L47.5 13.5L46 18L44.5 13.5L40 12L44.5 10.5L46 6Z" fill="#fef08a"/>' : ''}
+        </svg>`;
+      }
+      const palette = {
+        100: { fill: '#f59e0b', stroke: '#fef08a', vein: '#78350f', sparkle: true },
+        10:  { fill: '#06b6d4', stroke: '#cffafe', vein: '#164e63', sparkle: false },
+        1:   { fill: '#10b981', stroke: '#d1fae5', vein: '#064e3b', sparkle: false }
+      }[unitValue] || { fill: '#10b981', stroke: '#d1fae5', vein: '#064e3b', sparkle: false };
+
+      return `<svg width="${sizePx}" height="${sizePx}" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+        <path d="M28 6C14 14 9 27 13 40C16 47 22 50 28 50C34 50 40 47 43 40C47 27 42 14 28 6Z" fill="${palette.fill}" stroke="${palette.stroke}" stroke-width="2.8"/>
+        <path d="M28 14V49M28 27L19 21M28 35L37 29M28 41L20 37" stroke="${palette.vein}" stroke-width="2.4" stroke-linecap="round"/>
+        ${palette.sparkle ? '<path d="M45 8L46.5 12.5L51 14L46.5 15.5L45 20L43.5 15.5L39 14L43.5 12.5L45 8Z" fill="#fef08a"/>' : ''}
+      </svg>`;
+    }
+
+    // =========================================================================
+    // 3. COHESIVE, RICH 3-EPISODE VISUAL NOVEL STORYLINE (Connected Arc!)
+    // =========================================================================
+    const EPISODES = [
+      {
+        id: 1,
+        code: 'EPISODE 01',
+        category: '학교 미스터리 · 10·1 단위 기본',
+        title: '사라진 급식 인기 디저트 사건',
+        subtitle: '바람에 엉켜 버린 3학년 급식 투표 자료! 반별 제보를 모아 그림그래프로 내일 특식을 사수하라!',
+        accent: 'cyan',
+        theme: 'dessert',
+        mainBg: 'school',
+        unitLabel: '명',
+        units: [
+          { value: 10, name: '큰 디저트 그림', label: '큰 그림 = 10명', px: 44 },
+          { value: 1,  name: '작은 디저트 그림', label: '작은 그림 = 1명', px: 24 }
+        ],
+        briefing: [
+          {
+            bg: 'hq', speaker: 'hangyeol', pose: 'base', shot: 'full', anim: 'enter',
+            stage: [{ id: 'hangyeol', pos: 'left', pose: 'base' }, { id: 'seoyoon', pos: 'right', pose: 'smile' }],
+            text: '후우, 방과 후 해결사 비밀 아지트에 어서 와! 방금 서윤이랑 그림그래프 워밍업까지 끝냈으니 이제 첫 의뢰만 기다리면—'
+          },
+          {
+            bg: 'hq', speaker: 'taeo', pose: 'cheer', shot: 'bust', anim: 'bounce',
+            stage: [{ id: 'hangyeol', pos: 'left', pose: 'base' }, { id: 'taeo', pos: 'right', pose: 'cheer' }],
+            text: '드르륵—! 얘들아 큰일이야! 방금 1층 급식실 앞에서 어마어마한 소동이 벌어졌어! 내일 특식 디저트가 통째로 취소될 위기래!'
+          },
+          {
+            bg: 'hq', speaker: 'hangyeol', pose: 'think', shot: 'bust', anim: 'lean',
+            stage: [{ id: 'hangyeol', pos: 'left', pose: 'think' }, { id: 'seoyoon', pos: 'right', pose: 'base' }],
+            text: '뭐?! 한 달에 딱 한 번 나오는 3학년 투표 특식 디저트가 취소된다고? 대체 무슨 일이 생긴 거야?'
+          },
+          {
+            bg: 'hq', speaker: 'seoyoon', pose: 'base', shot: 'full', anim: 'enter',
+            stage: [{ id: 'hangyeol', pos: 'left', pose: 'think' }, { id: 'seoyoon', pos: 'center', pose: 'base' }, { id: 'taeo', pos: 'right', pose: 'base' }],
+            text: '방금 교내 방송을 확인했어. 창문으로 들어온 돌풍에 투표함이 쓰러지고, 집계표가 물웅덩이에 젖어 숫자가 다 번져 버렸대. 어서 급식실로 가보자!'
+          },
+          {
+            bg: 'school', speaker: 'hangyeol', pose: 'think', shot: 'closeup', anim: 'shake',
+            stage: [{ id: 'hangyeol', pos: 'center', pose: 'think' }],
+            text: '햇살초 급식실 앞 도착...! 진짜네! 영양사 선생님이 오늘 4시 전까지 3학년 전체 결과를 정확히 알아야 재료를 주문하실 수 있대!'
+          },
+          {
+            bg: 'school', speaker: 'taeo', pose: 'base', shot: 'full', anim: 'bounce',
+            stage: [{ id: 'taeo', pos: 'left', pose: 'base' }, { id: 'seoyoon', pos: 'right', pose: 'smile' }],
+            text: '그래서 내가 발 빠르게 움직였지! 3학년 1반부터 4반까지 친구들을 직접 만나서 어떤 디저트에 투표했는지 메모장에 싹 다시 조사해 왔어!'
+          },
+          {
+            bg: 'school', speaker: 'seoyoon', pose: 'smile', shot: 'bust', anim: 'enter',
+            stage: [{ id: 'taeo', pos: 'left', pose: 'base' }, { id: 'seoyoon', pos: 'right', pose: 'smile' }],
+            text: '역시 현장 조사원 태오! 그런데 메모장 숫자만 드리면 바쁘신 영양사 선생님이 한눈에 비교하기 어려워. 우리가 조사 표를 정리하고 깔끔한 그림그래프로 그려 드리자!'
+          },
+          {
+            bg: 'school', speaker: 'hangyeol', pose: 'base', shot: 'closeup', anim: 'lean',
+            stage: [{ id: 'hangyeol', pos: 'center', pose: 'base' }],
+            text: '좋아, 첫 번째 사건 출동이야! 먼저 태오가 모아온 4개 반의 제보 카드부터 빠짐없이 스캔하자!'
+          }
+        ],
+        collectIntro: '급식실 앞에서 태오의 4개 반 제보 카드를 모두 눌러 조사 표를 완성하세요!',
+        items: [
+          { id: 'choco', name: '초코푸딩', value: 34, location: '3-1반 & 복도 조사', note: '달콤한 초코파 친구들이 34명!' },
+          { id: 'berry', name: '딸기요거트', value: 21, location: '3-2반 & 도서관 조사', note: '상큼한 요거트파는 21명 확인!' },
+          { id: 'hotteok', name: '꿀호떡', value: 42, location: '3-3반 & 운동장 조사', note: '와, 따뜻한 꿀호떡 인기가 폭발적이야! 42명!' },
+          { id: 'mango', name: '망고젤리', value: 15, location: '3-4반 & 미술실 조사', note: '쫄깃한 망고젤리는 15명 기록 완료!' }
+        ],
+        quizzes: [
+          {
+            speaker: 'hangyeol', pose: 'think',
+            question: '완성한 그림그래프를 보자! 가장 많은 친구들이 뽑은 1등 급식 디저트는 무엇일까?',
+            options: ['초코푸딩', '딸기요거트', '꿀호떡', '망고젤리'],
+            correctIndex: 2,
+            hint: '큰 디저트 그림(10명)이 가장 많이 들어간 줄을 찾아봐! 꿀호떡 줄에 큰 그림이 4개나 있지?',
+            feedback: '정확해! 꿀호떡이 큰 그림 4개와 작은 그림 2개, 총 42명으로 압도적 1등이야!'
+          },
+          {
+            speaker: 'seoyoon', pose: 'smile',
+            question: '그렇다면 1등 꿀호떡은 가장 적은 망고젤리보다 몇 명 더 많을까?',
+            options: ['23명', '27명', '31명', '37명'],
+            correctIndex: 1,
+            hint: '42에서 15를 빼면 돼! (42 - 15 = ?)',
+            feedback: '완벽한 계산이야! 42 - 15 = 27명 차이로 꿀호떡이 1등으로 확정됐어!'
+          }
+        ],
+        clearDialogue: [
+          {
+            bg: 'school', speaker: 'hangyeol', pose: 'base', shot: 'full', anim: 'enter',
+            stage: [{ id: 'hangyeol', pos: 'left', pose: 'base' }, { id: 'seoyoon', pos: 'center', pose: 'smile' }, { id: 'taeo', pos: 'right', pose: 'cheer' }],
+            text: '영양사 선생님께 우리가 만든 그림그래프 보고서를 전해 드렸어! 내일 특식 디저트는 "꿀호떡"으로 극적 사수 성공이야!'
+          },
+          {
+            bg: 'school', speaker: 'taeo', pose: 'cheer', shot: 'closeup', anim: 'bounce',
+            stage: [{ id: 'taeo', pos: 'center', pose: 'cheer' }],
+            text: '야호! 선생님께서 "그림그래프로 보니 1초 만에 1등이 보인다"며 칭찬해 주셨어! 내일 점심시간이 너무 기대된다!'
+          },
+          {
+            bg: 'hq', speaker: 'seoyoon', pose: 'smile', shot: 'bust', anim: 'lean',
+            stage: [{ id: 'hangyeol', pos: 'left', pose: 'base' }, { id: 'seoyoon', pos: 'right', pose: 'smile' }],
+            text: '그런데 얘들아, 아지트로 돌아오자마자 학교 밖 상점가에서 새 쪽지가 와 있어! 우리 해결사 소문이 동네까지 퍼졌나 봐!'
+          }
+        ]
+      },
+      {
+        id: 2,
+        code: 'EPISODE 02',
+        category: '동네 빵집 살리기 · 10·1 단위 실전',
+        title: '해바라기 빵집 신메뉴 대작전',
+        subtitle: '소문을 듣고 찾아온 단골 빵집 사장님의 의뢰! 주간 판매 데이터를 그림그래프로 분석해 베스트 세트를 기획하라!',
+        accent: 'amber',
+        theme: 'bakery',
+        mainBg: 'bakery',
+        unitLabel: '개',
+        units: [
+          { value: 10, name: '큰 빵 그림', label: '큰 그림 = 10개', px: 44 },
+          { value: 1,  name: '작은 빵 그림', label: '작은 그림 = 1개', px: 24 }
+        ],
+        briefing: [
+          {
+            bg: 'hq', speaker: 'seoyoon', pose: 'base', shot: 'full', anim: 'enter',
+            stage: [{ id: 'hangyeol', pos: 'left', pose: 'base' }, { id: 'seoyoon', pos: 'right', pose: 'base' }],
+            text: '방금 아지트 우편함에 들어온 의뢰서야. 급식실 사건을 해결한 우리 이야기를 들으시고, 학교 앞 단골 "해바라기 빵집" 사장님이 도움을 요청하셨어!'
+          },
+          {
+            bg: 'hq', speaker: 'taeo', pose: 'cheer', shot: 'bust', anim: 'bounce',
+            stage: [{ id: 'taeo', pos: 'left', pose: 'cheer' }, { id: 'hangyeol', pos: 'right', pose: 'think' }],
+            text: '헐! 우리가 하교할 때마다 들르는 그 갓 구운 소금빵 맛집?! 요즘 큰길에 새 대형 빵집이 생겨서 걱정하시던데... 당장 출동하자!'
+          },
+          {
+            bg: 'bakery', speaker: 'hangyeol', pose: 'think', shot: 'full', anim: 'enter',
+            stage: [{ id: 'hangyeol', pos: 'left', pose: 'think' }, { id: 'seoyoon', pos: 'right', pose: 'base' }],
+            text: '해바라기 빵집에 도착했어! 고소한 버터 냄새는 그대로인데, 정말 오후가 돼도 진열대에 빵이 꽤 남아 있네...'
+          },
+          {
+            bg: 'bakery', speaker: 'seoyoon', pose: 'base', shot: 'closeup', anim: 'lean',
+            stage: [{ id: 'seoyoon', pos: 'center', pose: 'base' }],
+            text: '사장님 고민을 들어보니, 어떤 빵을 묶어 대표 세트 메뉴로 홍보하고 어떤 빵의 레시피를 바꿔야 할지 감이 안 잡히신대. 영수증 숫자만 쌓여 있거든.'
+          },
+          {
+            bg: 'bakery', speaker: 'taeo', pose: 'base', shot: 'bust', anim: 'bounce',
+            stage: [{ id: 'taeo', pos: 'left', pose: 'base' }, { id: 'seoyoon', pos: 'right', pose: 'smile' }],
+            text: '이럴 때가 바로 우리 3인방이 나설 차례지! 사장님 허락을 받아서 지난 일주일간 진열대 4곳의 판매 기록을 카메라로 싹 다 찍어왔어!'
+          },
+          {
+            bg: 'bakery', speaker: 'seoyoon', pose: 'smile', shot: 'bust', anim: 'enter',
+            stage: [{ id: 'taeo', pos: 'left', pose: 'base' }, { id: 'seoyoon', pos: 'right', pose: 'smile' }],
+            text: '좋아! 이번에도 큰 빵 그림(10개)과 작은 빵 그림(1개)으로 그림그래프를 만들면 1·2위 인기 빵과 개선이 필요한 빵이 한눈에 보일 거야!'
+          },
+          {
+            bg: 'bakery', speaker: 'hangyeol', pose: 'base', shot: 'full', anim: 'enter',
+            stage: [{ id: 'hangyeol', pos: 'left', pose: 'base' }, { id: 'seoyoon', pos: 'center', pose: 'smile' }, { id: 'taeo', pos: 'right', pose: 'cheer' }],
+            text: '우리 단골 빵집을 지켜내자! 먼저 진열대 4곳의 주간 판매 데이터를 스캔해 표를 완성해 줘!'
+          }
+        ],
+        collectIntro: '해바라기 빵집 진열대 4곳의 주간 판매 기록을 클릭해 스캔하세요!',
+        items: [
+          { id: 'salt', name: '소금빵', value: 53, location: '1번 진열대 (오전)', note: '겉바속촉 소금빵이 무려 53개 판매!' },
+          { id: 'cheese', name: '크림치즈번', value: 26, location: '2번 진열대 (점심)', note: '크림치즈번은 26개 팔렸어.' },
+          { id: 'croissant', name: '딸기크루아상', value: 41, location: '3번 진열대 (방과후)', note: '딸기크루아상 41개! 학생들한테 인기 만점!' },
+          { id: 'chocoroll', name: '초코소라빵', value: 32, location: '4번 진열대 (저녁)', note: '추억의 초코소라빵은 32개 판매!' }
+        ],
+        quizzes: [
+          {
+            speaker: 'seoyoon', pose: 'smile',
+            question: '사장님께 추천할 "베스트 1·2위 세트"를 정하자! 가장 많이 팔린 소금빵과 2위 딸기크루아상의 판매량 합은 몇 개일까?',
+            options: ['84개', '92개', '94개', '96개'],
+            correctIndex: 2,
+            hint: '큰 빵 5개+4개 = 9개(90), 작은 빵 3개+1개 = 4개! 53 + 41을 더해 봐.',
+            feedback: '정확해! 53 + 41 = 94개! 두 빵을 묶은 "해바라기 베스트 세트"가 대박 날 거야!'
+          },
+          {
+            speaker: 'hangyeol', pose: 'think',
+            question: '30개보다 적게 팔려서 맛이나 모양을 새롭게 업그레이드해야 할 빵은 무엇일까?',
+            options: ['소금빵', '크림치즈번', '딸기크루아상', '초코소라빵'],
+            correctIndex: 1,
+            hint: '큰 빵 그림(10개)이 3개보다 적은 줄을 찾으면 금방 알 수 있어!',
+            feedback: '맞아! 크림치즈번은 큰 그림이 2개(26개)뿐이라 30개 미만이야. 새로운 레시피를 제안해 드리자!'
+          }
+        ],
+        clearDialogue: [
+          {
+            bg: 'bakery', speaker: 'taeo', pose: 'cheer', shot: 'full', anim: 'bounce',
+            stage: [{ id: 'hangyeol', pos: 'left', pose: 'base' }, { id: 'taeo', pos: 'right', pose: 'cheer' }],
+            text: '우와! "소금빵 + 딸기크루아상 베스트 세트" 포스터를 붙이고 꿀 크림치즈번으로 바꾸자마자 손님들이 줄을 서기 시작했어!'
+          },
+          {
+            bg: 'bakery', speaker: 'seoyoon', pose: 'smile', shot: 'bust', anim: 'enter',
+            stage: [{ id: 'seoyoon', pos: 'left', pose: 'smile' }, { id: 'hangyeol', pos: 'right', pose: 'base' }],
+            text: '사장님께서 고맙다며 갓 구운 소금빵을 선물로 주셨어! 그림그래프가 동네 가게까지 살려냈네!'
+          },
+          {
+            bg: 'bakery', speaker: 'hangyeol', pose: 'think', shot: 'closeup', anim: 'shake',
+            stage: [{ id: 'hangyeol', pos: 'center', pose: 'think' }],
+            text: '잠깐... 얘들아! 빵집 창문 너머 동네 게시판에 붙은 저 빨간 공고문 보여? "초록빛 공원 일부 주차장 공사 예정"이라고 적혀 있어...!'
+          }
+        ]
+      },
+      {
+        id: 3,
+        code: 'EPISODE 03',
+        category: '동네 생태 지킴이 · 100·10·1 단위 심화',
+        title: '초록빛 공원 생태 지도 작전',
+        subtitle: '빵집 앞에서 발견한 공원 공사 공고! 100·10·1 세 가지 크기 그림그래프로 생태 보호 보고서를 완성해 공원을 지켜라!',
+        accent: 'violet',
+        theme: 'eco',
+        mainBg: 'park',
+        unitLabel: '개체',
+        units: [
+          { value: 100, name: '특대 나뭇잎 그림', label: '특대 그림 = 100', px: 48 },
+          { value: 10,  name: '중형 나뭇잎 그림', label: '중형 그림 = 10',  px: 34 },
+          { value: 1,   name: '소형 나뭇잎 그림', label: '소형 그림 = 1',   px: 22 }
+        ],
+        briefing: [
+          {
+            bg: 'hq', speaker: 'hangyeol', pose: 'think', shot: 'closeup', anim: 'shake',
+            stage: [{ id: 'hangyeol', pos: 'center', pose: 'think' }],
+            text: '방금 해바라기 빵집 앞에서 본 공고문을 아지트로 가져왔어! 우리 동네 "초록빛 공원" 들꽃 언덕에 주차장 공사가 예정돼 있대!'
+          },
+          {
+            bg: 'hq', speaker: 'taeo', pose: 'base', shot: 'bust', anim: 'shake',
+            stage: [{ id: 'taeo', pos: 'left', pose: 'base' }, { id: 'seoyoon', pos: 'right', pose: 'base' }],
+            text: '안 돼! 초록빛 공원에는 내가 매일 사진 찍는 길고양이 치즈랑 참새 떼, 나비, 들꽃이 엄청 많이 살고 있단 말이야! 당장 공원으로 가자!'
+          },
+          {
+            bg: 'park', speaker: 'seoyoon', pose: 'base', shot: 'full', anim: 'enter',
+            stage: [{ id: 'hangyeol', pos: 'left', pose: 'think' }, { id: 'seoyoon', pos: 'center', pose: 'base' }, { id: 'taeo', pos: 'right', pose: 'base' }],
+            text: '초록빛 공원에 도착했어. 시청에 알아보니, "이 공원에 수많은 생명이 살고 있다"는 공식 생태 그림그래프 보고서를 제출하면 공사를 막고 보호 구역으로 지킬 수 있대!'
+          },
+          {
+            bg: 'park', speaker: 'taeo', pose: 'cheer', shot: 'bust', anim: 'bounce',
+            stage: [{ id: 'taeo', pos: 'left', pose: 'cheer' }, { id: 'seoyoon', pos: 'right', pose: 'smile' }],
+            text: '그럴 줄 알고 내가 한 달 동안 설치해 둔 생태 카메라 기록을 싹 모았지! 그런데... 와, 수가 전부 100을 훌쩍 넘어서 10짜리 그림만 쓰면 도화지가 모자라겠어!'
+          },
+          {
+            bg: 'park', speaker: 'seoyoon', pose: 'smile', shot: 'bust', anim: 'lean',
+            stage: [{ id: 'taeo', pos: 'left', pose: 'base' }, { id: 'seoyoon', pos: 'right', pose: 'smile' }],
+            text: '빙고! 그래서 이번 최종 작전에서는 그림 크기를 세 가지로 늘릴 거야! 특대 나뭇잎은 100, 중형 나뭇잎은 10, 소형 나뭇잎은 1을 나타내도록 말이야!'
+          },
+          {
+            bg: 'park', speaker: 'seoyoon', pose: 'base', shot: 'closeup', anim: 'enter',
+            stage: [{ id: 'seoyoon', pos: 'center', pose: 'base' }],
+            text: '한 가지 함정 주의! 예를 들어 306처럼 십의 자리가 0인 수는 중형 그림(10)은 넣지 않고 특대 그림 3개와 소형 그림 6개로만 나타내야 해!'
+          },
+          {
+            bg: 'park', speaker: 'hangyeol', pose: 'base', shot: 'full', anim: 'enter',
+            stage: [{ id: 'hangyeol', pos: 'left', pose: 'base' }, { id: 'seoyoon', pos: 'center', pose: 'smile' }, { id: 'taeo', pos: 'right', pose: 'cheer' }],
+            text: '좋아, 방과 후 해결사 3인방의 마지막 대작전! 초록빛 공원 4개 생태 구역의 카메라 데이터를 지금 바로 스캔하자!'
+          }
+        ],
+        collectIntro: '초록빛 공원 4개 생태 구역의 관찰 카메라를 클릭해 100 이상의 대규모 데이터를 수집하세요!',
+        items: [
+          { id: 'cat', name: '길고양이', value: 124, location: '햇살 산책로 구역', note: '동네 주민들이 돌보는 길고양이 관찰 누적 124마리!' },
+          { id: 'sparrow', name: '참새', value: 215, location: '느티나무 쉼터 구역', note: '짹짹! 느티나무 숲에 참새가 215마리나 모여 살아!' },
+          { id: 'butterfly', name: '나비', value: 142, location: '개울가 꽃길 구역', note: '노랑나비와 호랑나비 관찰 기록 142마리!' },
+          { id: 'flower', name: '들꽃', value: 306, location: '초록 언덕 구역', note: '와! 민들레와 제비꽃 등 들꽃이 무려 306송이! (십의 자리가 0이야!)' }
+        ],
+        quizzes: [
+          {
+            speaker: 'seoyoon', pose: 'base',
+            question: '시청 최종 심사 질문 1! 완성된 그림그래프에서 200보다 많이 관찰된 항목을 모두 고른 것은?',
+            options: ['길고양이와 나비', '참새와 들꽃', '길고양이와 참새', '나비와 들꽃'],
+            correctIndex: 1,
+            hint: '특대 나뭇잎 그림(100)이 2개 이상 있는 줄을 찾아봐! 참새(215)와 들꽃(306)이지?',
+            feedback: '완벽해! 특대 그림(100)이 2개 이상인 참새(215)와 들꽃(306)이 200을 넘어!'
+          },
+          {
+            speaker: 'hangyeol', pose: 'think',
+            question: '최종 심사 질문 2! 가장 많이 관찰된 들꽃은 가장 적은 길고양이보다 얼마나 더 많을까?',
+            options: ['172', '182', '192', '282'],
+            correctIndex: 1,
+            hint: '306 - 124를 차근차근 계산해 봐! (6-4=2, 30-12=18 → 182)',
+            feedback: '대단해! 306 - 124 = 182! 빈틈없는 데이터 보고서 완성!'
+          }
+        ],
+        clearDialogue: [
+          {
+            bg: 'park', speaker: 'hangyeol', pose: 'base', shot: 'full', anim: 'enter',
+            stage: [{ id: 'hangyeol', pos: 'left', pose: 'base' }, { id: 'seoyoon', pos: 'center', pose: 'smile' }, { id: 'taeo', pos: 'right', pose: 'cheer' }],
+            text: '해냈어!! 시청에서 우리가 제출한 그림그래프 생태 보고서를 보고, 주차장 공사를 취소하고 초록빛 공원을 "어린이 생태 보호 구역"으로 지정했대!'
+          },
+          {
+            bg: 'park', speaker: 'taeo', pose: 'cheer', shot: 'bust', anim: 'bounce',
+            stage: [{ id: 'taeo', pos: 'left', pose: 'cheer' }, { id: 'hangyeol', pos: 'right', pose: 'base' }],
+            text: '우와아! 해바라기 빵집 사장님도 축하한다며 공원으로 소금빵 바구니를 들고 오셨어! 길고양이랑 참새들도 다 지켰다!'
+          },
+          {
+            bg: 'park', speaker: 'seoyoon', pose: 'smile', shot: 'closeup', anim: 'lean',
+            stage: [{ id: 'seoyoon', pos: 'center', pose: 'smile' }],
+            text: '잠깐, 공원 소식을 들은 "햇살 어린이 도서관" 관장님께 긴급 초대장이 왔어! 이번엔 무려 5개 분야, 천 권이 훌쩍 넘는 역대 최고 난이도 작전이래!'
+          }
+        ]
+      },
+      {
+        id: 4,
+        code: 'FINAL EPISODE 04',
+        category: '최고 난이도 마스터 · 5항목 100·10·1 심화',
+        title: '햇살 도서관 책 나눔 대축제 작전',
+        subtitle: '5가지 도서 분야와 0이 숨어 있는 세 자리 수! 역대 최대 규모의 책 나눔 그림그래프를 완성하고 3단계 추리를 돌파하라!',
+        accent: 'rose',
+        theme: 'book',
+        mainBg: 'library',
+        unitLabel: '권',
+        units: [
+          { value: 100, name: '특대 책 그림', label: '특대 그림 = 100권', px: 48 },
+          { value: 10,  name: '중형 책 그림', label: '중형 그림 = 10권',  px: 34 },
+          { value: 1,   name: '소형 책 그림', label: '소형 그림 = 1권',   px: 22 }
+        ],
+        briefing: [
+          {
+            bg: 'hq', speaker: 'hangyeol', pose: 'base', shot: 'full', anim: 'enter',
+            stage: [{ id: 'hangyeol', pos: 'left', pose: 'base' }, { id: 'seoyoon', pos: 'center', pose: 'base' }, { id: 'taeo', pos: 'right', pose: 'cheer' }],
+            text: '드디어 우리 방과 후 해결사 3인방의 최종 마스터 작전이야! 초록빛 공원을 지켜낸 소식을 듣고 햇살 어린이 도서관에서 특별 의뢰가 왔어!'
+          },
+          {
+            bg: 'hq', speaker: 'seoyoon', pose: 'base', shot: 'bust', anim: 'lean',
+            stage: [{ id: 'hangyeol', pos: 'left', pose: 'base' }, { id: 'seoyoon', pos: 'right', pose: 'base' }],
+            text: '주말 "우리 마을 책 나눔 대축제"를 앞두고 주민들이 기부한 책이 1,300권을 넘었대. 당장 도서관으로 이동해서 확인해 보자!'
+          },
+          {
+            bg: 'library', speaker: 'taeo', pose: 'cheer', shot: 'full', anim: 'bounce',
+            stage: [{ id: 'taeo', pos: 'left', pose: 'cheer' }, { id: 'hangyeol', pos: 'right', pose: 'think' }],
+            text: '우와!! 햇살 어린이 도서관 책장이 색색깔 책으로 꽉 찼어! 동화책, 과학책, 만화책, 위인전, 역사책까지 무려 다섯 개 구역이나 돼!'
+          },
+          {
+            bg: 'library', speaker: 'seoyoon', pose: 'base', shot: 'closeup', anim: 'shake',
+            stage: [{ id: 'seoyoon', pos: 'center', pose: 'base' }],
+            text: '이번엔 지금까지보다 훨씬 까다로워! 항목도 5개나 되고, 400이나 340, 205, 108처럼 십의 자리나 일의 자리가 0인 수가 잔뜩 섞여 있거든!'
+          },
+          {
+            bg: 'library', speaker: 'seoyoon', pose: 'smile', shot: 'bust', anim: 'enter',
+            stage: [{ id: 'taeo', pos: 'left', pose: 'base' }, { id: 'seoyoon', pos: 'right', pose: 'smile' }],
+            text: '특대 책(100권), 중형 책(10권), 소형 책(1권)을 헷갈리지 않고 정확히 배치한 뒤, 관장님의 3단계 최종 추리 질문까지 모두 맞혀야 해!'
+          },
+          {
+            bg: 'library', speaker: 'hangyeol', pose: 'base', shot: 'closeup', anim: 'lean',
+            stage: [{ id: 'hangyeol', pos: 'center', pose: 'base' }],
+            text: '지금까지 실력을 모두 발휘할 때야! 먼저 도서관 5개 구역의 기부 도서 기록부터 모두 스캔하자!'
+          }
+        ],
+        collectIntro: '햇살 어린이 도서관 5개 분야 서가의 기부 도서 기록을 모두 스캔해 조사 표를 완성하세요!',
+        items: [
+          { id: 'fairy',   name: '동화책', value: 400, location: '1번 서가 (꿈나무 존)', note: '딱 400권! 십의 자리와 일의 자리가 모두 0이야!' },
+          { id: 'science', name: '과학책', value: 340, location: '2번 서가 (탐구 존)',   note: '우주와 실험 과학책이 340권! 일의 자리가 0이네!' },
+          { id: 'comic',   name: '만화책', value: 205, location: '3번 서가 (꿀잼 존)',   note: '학습 만화책이 205권! 십의 자리가 0이야!' },
+          { id: 'hero',    name: '위인전', value: 253, location: '4번 서가 (인물 존)',   note: '멋진 위인전 253권 기록 완료!' },
+          { id: 'history', name: '역사책', value: 108, location: '5번 서가 (시간여행 존)', note: '우리나라 역사책 108권! 십의 자리가 0이니 주의!' }
+        ],
+        quizzes: [
+          {
+            speaker: 'seoyoon', pose: 'base',
+            question: '마스터 추리 1! 완성한 그림그래프에서 300권보다 많이 모인 도서 분야를 모두 고른 것은?',
+            options: ['동화책과 위인전', '동화책과 과학책', '과학책과 만화책', '위인전과 역사책'],
+            correctIndex: 1,
+            hint: '특대 책 그림(100권)이 3개 이상이면서 300보다 큰 줄을 찾아봐! 동화책과 과학책이지?',
+            feedback: '정확해! 동화책(400권)과 과학책(340권) 두 분야가 300권보다 많이 모였어!'
+          },
+          {
+            speaker: 'hangyeol', pose: 'think',
+            question: '마스터 추리 2! 가장 적게 모인 역사책과 두 번째로 적게 모인 만화책의 합은 몇 권일까?',
+            options: ['303권', '313권', '323권', '353권'],
+            correctIndex: 1,
+            hint: '그림그래프에서 역사책은 108권, 만화책은 205권이야! 108 + 205를 더해 봐!',
+            feedback: '완벽한 계산이야! 108 + 205 = 313권! 두 서가를 나란히 배치하면 딱 좋겠어!'
+          },
+          {
+            speaker: 'seoyoon', pose: 'smile',
+            question: '최종 마스터 추리 3! 가장 많이 모인 동화책은 가장 적게 모인 역사책보다 몇 권 더 많을까?',
+            options: ['282권', '292권', '302권', '308권'],
+            correctIndex: 1,
+            hint: '동화책 400권에서 역사책 108권을 빼 보자! (400 - 108 = ?)',
+            feedback: '대단해!! 400 - 108 = 292권! 최고 난이도 마스터 추리까지 완벽 돌파!'
+          }
+        ],
+        clearDialogue: [
+          {
+            bg: 'library', speaker: 'hangyeol', pose: 'base', shot: 'full', anim: 'enter',
+            stage: [{ id: 'hangyeol', pos: 'left', pose: 'base' }, { id: 'seoyoon', pos: 'center', pose: 'smile' }, { id: 'taeo', pos: 'right', pose: 'cheer' }],
+            text: '해냈어!! 우리가 만든 5개 분야 그림그래프 안내판 덕분에 도서관 책 나눔 대축제가 대성공을 거뒀대!'
+          },
+          {
+            bg: 'library', speaker: 'taeo', pose: 'cheer', shot: 'bust', anim: 'bounce',
+            stage: [{ id: 'taeo', pos: 'left', pose: 'cheer' }, { id: 'seoyoon', pos: 'right', pose: 'smile' }],
+            text: '동네 친구들이 안내판 그림만 보고도 좋아하는 책 코너를 1초 만에 찾아가더라! 우리 정말 최고의 해결사 팀이야!'
+          },
+          {
+            bg: 'library', speaker: 'seoyoon', pose: 'smile', shot: 'closeup', anim: 'lean',
+            stage: [{ id: 'seoyoon', pos: 'center', pose: 'smile' }],
+            text: '학교 급식실부터 빵집, 공원, 그리고 최고 난이도 도서관 작전까지! 이제 너의 최종 해결사 랭크 카드를 확인하고 저장해 봐!'
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3.5 DYNAMIC RANDOM DATA & QUIZ GENERATOR + SEQUENTIAL UNLOCK HELPERS
+    // =========================================================================
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // 받침에 맞는 조사 붙이기: josa('꿀호떡', '이/가') → '꿀호떡이'
+    function josa(word, pair) {
+      const ch = String(word).trim().slice(-1);
+      const code = ch.charCodeAt(0) - 0xAC00;
+      const isHangul = code >= 0 && code <= 11171;
+      const jong = isHangul ? code % 28 : 0;
+      const [withB, withoutB] = pair.split('/');
+      if (pair === '으로/로') return word + (jong === 0 || jong === 8 ? '로' : '으로');
+      return word + (jong !== 0 ? withB : withoutB);
+    }
+
+    function pickDistinct(count, generatorFn) {
+      const set = new Set();
+      let guard = 0;
+      while (set.size < count && guard < 300) {
+        set.add(generatorFn());
+        guard++;
+      }
+      return Array.from(set);
+    }
+
+    function makeNumericOptions(correct, unitSuffix, stepCandidates) {
+      const set = new Set([correct]);
+      let guard = 0;
+      while (set.size < 4 && guard < 100) {
+        const delta = stepCandidates[randInt(0, stepCandidates.length - 1)];
+        const sign = Math.random() < 0.5 ? -1 : 1;
+        const cand = correct + sign * delta;
+        if (cand > 0 && cand !== correct) set.add(cand);
+        guard++;
+      }
+      const sorted = Array.from(set).sort((a, b) => a - b);
+      return {
+        options: sorted.map(v => `${v}${unitSuffix}`),
+        correctIndex: sorted.indexOf(correct)
+      };
+    }
+
+    function makePairOptions(items, targetIds) {
+      const pairKey = (a, b) => `${a.name}과 ${b.name}`.replace(/([가-힣])과 /g, (m, ch) => {
+        const code = ch.charCodeAt(0) - 0xAC00;
+        const hasBatchim = code >= 0 && code <= 11171 && (code % 28 !== 0);
+        return ch + (hasBatchim ? '과 ' : '와 ');
+      });
+      const targetItems = items.filter(it => targetIds.includes(it.id));
+      const correctLabel = pairKey(targetItems[0], targetItems[1]);
+      const allPairs = [];
+      for (let i = 0; i < items.length; i++) {
+        for (let j = i + 1; j < items.length; j++) {
+          const lbl = pairKey(items[i], items[j]);
+          if (lbl !== correctLabel) allPairs.push(lbl);
+        }
+      }
+      // Shuffle wrong pairs
+      for (let i = allPairs.length - 1; i > 0; i--) {
+        const j = randInt(0, i);
+        [allPairs[i], allPairs[j]] = [allPairs[j], allPairs[i]];
+      }
+      const choices = [correctLabel, allPairs[0], allPairs[1], allPairs[2]];
+      for (let i = choices.length - 1; i > 0; i--) {
+        const j = randInt(0, i);
+        [choices[i], choices[j]] = [choices[j], choices[i]];
+      }
+      return { options: choices, correctIndex: choices.indexOf(correctLabel) };
+    }
+
+    function randomizeEpisode(epIdx) {
+      const ep = EPISODES[epIdx];
+      if (!ep) return;
+
+      if (ep.id === 1) {
+        // 4 distinct 2-digit numbers (12..58, no trailing 0)
+        const vals = pickDistinct(4, () => {
+          const tens = randInt(1, 5);
+          const ones = randInt(1, 8);
+          return tens * 10 + ones;
+        });
+        ep.items.forEach((it, i) => {
+          it.value = vals[i];
+          it.note = `${it.name}에 투표한 친구들이 ${it.value}명 확인 완료!`;
+        });
+        const sorted = ep.items.slice().sort((a, b) => b.value - a.value);
+        const top = sorted[0];
+        const low = sorted[sorted.length - 1];
+        const diff = top.value - low.value;
+        const diffOpt = makeNumericOptions(diff, '명', [2, 4, 6, 8, 10]);
+
+        const second = sorted[1];
+        ep.quizzes = [
+          {
+            speaker: 'hangyeol', pose: 'think',
+            question: '완성한 그림그래프를 보자! 가장 많은 친구들이 뽑은 1등 급식 디저트는 무엇일까?',
+            options: ep.items.map(it => it.name),
+            correctIndex: ep.items.findIndex(it => it.id === top.id),
+            hint: '큰 디저트 그림(10명)이 가장 많은 줄을 찾아봐! 큰 그림 수가 같으면 작은 그림 수를 비교해!',
+            feedback: `정확해! ${josa(top.name, '이/가')} ${top.value}명으로 1등이야! (2등 ${second.name} ${second.value}명)`
+          },
+          {
+            speaker: 'seoyoon', pose: 'smile',
+            question: `그렇다면 1등 ${josa(top.name, '은/는')} 가장 적은 ${low.name}보다 몇 명 더 많을까?`,
+            options: diffOpt.options,
+            correctIndex: diffOpt.correctIndex,
+            hint: `그림그래프에서 ${josa(top.name, '은/는')} ${top.value}명, ${josa(low.name, '은/는')} ${low.value}명이야. (${top.value} - ${low.value} = ?)`,
+            feedback: `완벽한 계산이야! ${top.value} - ${low.value} = ${diff}명 차이로 1등 확정!`
+          }
+        ];
+        ep.clearDialogue[0].text = `영양사 선생님께 우리가 만든 그림그래프 보고서를 전해 드렸어! 내일 특식 디저트는 "${top.name}"${josa(top.name, '으로/로').slice(top.name.length)} 극적 사수 성공이야!`;
+      } else if (ep.id === 2) {
+        // Exactly 1 item < 30 (13..28), 3 items >= 32 (32..68)
+        const lowVal = randInt(1, 2) * 10 + randInt(2, 8);
+        const highVals = pickDistinct(3, () => randInt(3, 6) * 10 + randInt(1, 8));
+        const allVals = [lowVal, ...highVals];
+        // Shuffle across the 4 bakery items
+        for (let i = allVals.length - 1; i > 0; i--) {
+          const j = randInt(0, i);
+          [allVals[i], allVals[j]] = [allVals[j], allVals[i]];
+        }
+        ep.items.forEach((it, i) => {
+          it.value = allVals[i];
+          it.note = `일주일 동안 ${it.name} ${it.value}개 판매 기록 확인!`;
+        });
+        const sorted = ep.items.slice().sort((a, b) => b.value - a.value);
+        const top1 = sorted[0], top2 = sorted[1], under30 = sorted[sorted.length - 1];
+        const sum12 = top1.value + top2.value;
+        const sumOpt = makeNumericOptions(sum12, '개', [2, 4, 6, 10]);
+
+        ep.quizzes = [
+          {
+            speaker: 'seoyoon', pose: 'smile',
+            question: `사장님께 추천할 "베스트 1·2위 세트"를 정하자! 가장 많이 팔린 ${josa(top1.name, '과/와')} 2위 ${top2.name}의 판매량 합은 몇 개일까?`,
+            options: sumOpt.options,
+            correctIndex: sumOpt.correctIndex,
+            hint: `그림그래프에서 ${top1.name}(${top1.value}개)과 ${top2.name}(${top2.value}개)을 더해 봐!`,
+            feedback: `정확해! ${top1.value} + ${top2.value} = ${sum12}개! 베스트 세트가 대박 날 거야!`
+          },
+          {
+            speaker: 'hangyeol', pose: 'think',
+            question: '30개보다 적게 팔려서 맛이나 모양을 새롭게 업그레이드해야 할 빵은 무엇일까?',
+            options: ep.items.map(it => it.name),
+            correctIndex: ep.items.findIndex(it => it.id === under30.id),
+            hint: '큰 빵 그림(10개)이 3개보다 적은 줄을 찾으면 금방 알 수 있어!',
+            feedback: `맞아! ${josa(under30.name, '은/는')} ${under30.value}개로 30개 미만이야. 새로운 레시피를 제안해 드리자!`
+          }
+        ];
+        ep.clearDialogue[0].text = `우와! "${top1.name} + ${top2.name} 베스트 세트" 포스터를 붙이고 ${under30.name} 맛을 새롭게 바꾸자마자 손님들이 줄을 서기 시작했어!`;
+      } else if (ep.id === 3) {
+        // Exactly 2 items < 200 (112..189), 2 items > 200 (one with tens=0 like 30x, one 21x..28x)
+        const lowVals = pickDistinct(2, () => 100 + randInt(1, 8) * 10 + randInt(2, 8));
+        const highZeroTen = randInt(2, 3) * 100 + randInt(3, 9); // e.g. 306
+        let highNormal = randInt(2, 3) * 100 + randInt(1, 7) * 10 + randInt(2, 8);
+        if (highNormal === highZeroTen) highNormal += 11;
+        const allVals = [...lowVals, highZeroTen, highNormal];
+        for (let i = allVals.length - 1; i > 0; i--) {
+          const j = randInt(0, i);
+          [allVals[i], allVals[j]] = [allVals[j], allVals[i]];
+        }
+        ep.items.forEach((it, i) => {
+          it.value = allVals[i];
+          const zeroTip = Math.floor((it.value % 100) / 10) === 0 ? ' (십의 자리가 0이야!)' : '';
+          it.note = `${it.name} 관찰 누적 ${it.value}${ep.unitLabel} 기록 완료!${zeroTip}`;
+        });
+        const over200Ids = ep.items.filter(it => it.value > 200).map(it => it.id);
+        const pairOpt = makePairOptions(ep.items, over200Ids);
+        const sorted = ep.items.slice().sort((a, b) => b.value - a.value);
+        const maxIt = sorted[0], minIt = sorted[sorted.length - 1];
+        const diff = maxIt.value - minIt.value;
+        const diffOpt = makeNumericOptions(diff, '', [10, 20, 4, 8]);
+
+        ep.quizzes = [
+          {
+            speaker: 'seoyoon', pose: 'base',
+            question: '시청 최종 심사 질문 1! 완성된 그림그래프에서 200보다 많이 관찰된 항목을 모두 고른 것은?',
+            options: pairOpt.options,
+            correctIndex: pairOpt.correctIndex,
+            hint: '특대 나뭇잎 그림(100)이 2개 이상 있는 두 줄을 찾아봐!',
+            feedback: `완벽해! 특대 그림(100)이 2개 이상인 두 항목이 200을 넘어!`
+          },
+          {
+            speaker: 'hangyeol', pose: 'think',
+            question: `최종 심사 질문 2! 가장 많이 관찰된 ${josa(maxIt.name, '은/는')} 가장 적은 ${minIt.name}보다 얼마나 더 많을까?`,
+            options: diffOpt.options,
+            correctIndex: diffOpt.correctIndex,
+            hint: `${maxIt.value} - ${minIt.value}를 차근차근 계산해 봐!`,
+            feedback: `대단해! ${maxIt.value} - ${minIt.value} = ${diff}! 빈틈없는 데이터 보고서 완성!`
+          }
+        ];
+      } else if (ep.id === 4) {
+        // Master 5-item set:
+        // 2 items > 300: one exact hundred (400 or 500), one ending in 0 (320..380)
+        // 3 items < 300: one 20x (tens=0), one 22x..28x, one 10x (tens=0)
+        const vExactH = randInt(4, 5) * 100;
+        const vZeroOne = 300 + randInt(2, 8) * 10;
+        const v20x = 200 + randInt(3, 9);
+        const v2xx = 200 + randInt(2, 7) * 10 + randInt(2, 8);
+        const v10x = 100 + randInt(3, 9);
+        const allVals = [vExactH, vZeroOne, v20x, v2xx, v10x];
+        for (let i = allVals.length - 1; i > 0; i--) {
+          const j = randInt(0, i);
+          [allVals[i], allVals[j]] = [allVals[j], allVals[i]];
+        }
+        ep.items.forEach((it, i) => {
+          it.value = allVals[i];
+          const t = Math.floor((it.value % 100) / 10);
+          const o = it.value % 10;
+          const zNote = (t === 0 && o === 0) ? ' (십·일의 자리가 모두 0!)' : t === 0 ? ' (십의 자리가 0!)' : o === 0 ? ' (일의 자리가 0!)' : '';
+          it.note = `${it.name} 기부 도서 ${it.value}권 스캔 완료!${zNote}`;
+        });
+        const over300Ids = ep.items.filter(it => it.value > 300).map(it => it.id);
+        const pairOpt = makePairOptions(ep.items, over300Ids);
+        const sorted = ep.items.slice().sort((a, b) => b.value - a.value);
+        const max1 = sorted[0];
+        const min1 = sorted[sorted.length - 1];
+        const min2 = sorted[sorted.length - 2];
+        const sumMin = min1.value + min2.value;
+        const sumMinOpt = makeNumericOptions(sumMin, '권', [10, 20, 4, 8]);
+        const diffMaxMin = max1.value - min1.value;
+        const diffOpt = makeNumericOptions(diffMaxMin, '권', [10, 20, 8, 12]);
+        const totalBooks = ep.items.reduce((a, it) => a + it.value, 0);
+        const zeroVals = ep.items.map(it => it.value).filter(v => v % 10 === 0 || Math.floor((v % 100) / 10) === 0).sort((a, b) => b - a);
+        ep.briefing[1].text = `주말 "우리 마을 책 나눔 대축제"를 앞두고 주민들이 기부한 책이 모두 ${totalBooks.toLocaleString()}권이나 된대. 당장 도서관으로 이동해서 확인해 보자!`;
+        ep.briefing[3].text = `이번엔 지금까지보다 훨씬 까다로워! 항목도 5개나 되고, ${zeroVals.join(', ')}처럼 십의 자리나 일의 자리가 0인 수가 잔뜩 섞여 있거든!`;
+
+        ep.quizzes = [
+          {
+            speaker: 'seoyoon', pose: 'base',
+            question: '마스터 추리 1! 완성한 그림그래프에서 300권보다 많이 모인 도서 분야를 모두 고른 것은?',
+            options: pairOpt.options,
+            correctIndex: pairOpt.correctIndex,
+            hint: '특대 책 그림(100권)이 3개 이상이면서 300보다 큰 두 줄을 찾아봐!',
+            feedback: '정확해! 300권보다 많이 모인 두 분야를 한눈에 찾아냈어!'
+          },
+          {
+            speaker: 'hangyeol', pose: 'think',
+            question: `마스터 추리 2! 가장 적게 모인 ${josa(min1.name, '과/와')} 두 번째로 적게 모인 ${min2.name}의 합은 몇 권일까?`,
+            options: sumMinOpt.options,
+            correctIndex: sumMinOpt.correctIndex,
+            hint: `그림그래프에서 ${min1.name}(${min1.value}권)과 ${min2.name}(${min2.value}권)을 더해 봐!`,
+            feedback: `완벽한 계산이야! ${min1.value} + ${min2.value} = ${sumMin}권!`
+          },
+          {
+            speaker: 'seoyoon', pose: 'smile',
+            question: `최종 마스터 추리 3! 가장 많이 모인 ${josa(max1.name, '은/는')} 가장 적게 모인 ${min1.name}보다 몇 권 더 많을까?`,
+            options: diffOpt.options,
+            correctIndex: diffOpt.correctIndex,
+            hint: `${max1.value}권에서 ${min1.value}권을 빼 보자! (${max1.value} - ${min1.value} = ?)`,
+            feedback: `대단해!! ${max1.value} - ${min1.value} = ${diffMaxMin}권! 최고 난이도 마스터 추리까지 완벽 돌파!`
+          }
+        ];
+      }
+    }
+
+    function randomizeAllEpisodes() {
+      state.tutTarget = randInt(1, 4) * 10 + randInt(2, 8);
+      for (let i = 0; i < EPISODES.length; i++) {
+        randomizeEpisode(i);
+      }
+    }
+
+    function isEpisodeUnlocked(epIndex) {
+      if (epIndex === 0) return true;
+      const prevEpId = EPISODES[epIndex - 1].id;
+      return state.clearedEpisodes.has(prevEpId);
+    }
+
+    function isEndingUnlocked() {
+      return state.clearedEpisodes.size >= EPISODES.length;
+    }
+
+    // =========================================================================
+    // 4. WEB AUDIO API SOUND SYNTHESIZER
+    // =========================================================================
+    const SFX = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      },
+      tone(freq, duration = 0.09, type = 'triangle', gainVal = 0.12, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      },
+      click() { this.tone(620, 0.05, 'sine', 0.08); },
+      locationShift() {
+        this.tone(320, 0.12, 'sine', 0.1, 0);
+        this.tone(540, 0.14, 'triangle', 0.11, 0.07);
+        this.tone(760, 0.16, 'sine', 0.09, 0.14);
+      },
+      episodeStart() {
+        this.tone(261.63, 0.16, 'sawtooth', 0.07, 0);
+        this.tone(392.00, 0.18, 'triangle', 0.11, 0.06);
+        this.tone(523.25, 0.22, 'triangle', 0.12, 0.12);
+        this.tone(783.99, 0.32, 'sine', 0.11, 0.18);
+      },
+      cutin() {
+        this.tone(880, 0.06, 'sawtooth', 0.07, 0);
+        this.tone(1174, 0.11, 'triangle', 0.1, 0.05);
+      },
+      addIcon(val) {
+        if (val === 100) this.tone(523.25, 0.12, 'triangle', 0.14);
+        else if (val === 10) this.tone(659.25, 0.09, 'triangle', 0.12);
+        else this.tone(880, 0.07, 'sine', 0.1);
+      },
+      removeIcon() { this.tone(330, 0.07, 'sine', 0.08); },
+      scan() {
+        this.tone(440, 0.07, 'sine', 0.1, 0);
+        this.tone(660, 0.08, 'sine', 0.1, 0.06);
+        this.tone(880, 0.1, 'triangle', 0.11, 0.12);
+      },
+      success() {
+        this.tone(523.25, 0.1, 'triangle', 0.13, 0);
+        this.tone(659.25, 0.1, 'triangle', 0.13, 0.09);
+        this.tone(783.99, 0.12, 'triangle', 0.13, 0.18);
+        this.tone(1046.5, 0.25, 'triangle', 0.15, 0.27);
+      },
+      error() {
+        this.tone(220, 0.14, 'sawtooth', 0.09, 0);
+        this.tone(185, 0.18, 'sawtooth', 0.09, 0.12);
+      }
+    };
+
+    // =========================================================================
+    // 5. GAME STATE MANAGEMENT
+    // =========================================================================
+    const state = {
+      screen: 'TITLE',
+      score: 0,
+      stageScores: {}, // { tut, ep1, ep2, ep3, ep4 } confirmed scores per stage
+      activeStageKey: null,
+      runScore: 0,
+      runCombo: 0,
+      combo: 0,
+      maxCombo: 0,
+      clearedEpisodes: new Set(),
+      epIndex: 0,
+      dialogueStep: 0,
+      clearStep: 0,
+      lastBgKey: null,
+      locationJustChanged: false,
+      tutTarget: 23,
+      tutIcons: [],
+      tutDone: false,
+      scannedIds: new Set(),
+      graphData: {},
+      showHintNumbers: false,
+      rowErrors: {},
+      quizIndex: 0,
+      quizAnswered: false,
+      quizSelected: null,
+      quizHint: '',
+      playerName: ''
+    };
+
+    function computeConfirmedScore(excludeKey = null) {
+      return Object.entries(state.stageScores).reduce((sum, [k, v]) => {
+        if (k === excludeKey) return sum;
+        return sum + (typeof v === 'number' ? v : 0);
+      }, 0);
+    }
+
+    function syncDisplayScore() {
+      if (state.activeStageKey) {
+        const otherTotal = computeConfirmedScore(state.activeStageKey);
+        const existing = state.stageScores[state.activeStageKey] || 0;
+        // Never inflate total score by farming an unfinished run; show live progress against this stage's slot
+        state.score = otherTotal + Math.max(existing, state.runScore);
+      } else {
+        state.score = computeConfirmedScore();
+      }
+    }
+
+    function commitActiveStageScore() {
+      if (!state.activeStageKey) return;
+      const key = state.activeStageKey;
+      const prev = state.stageScores[key] || 0;
+      state.stageScores[key] = Math.max(prev, state.runScore);
+      state.lastStageResult = {
+        key, run: state.runScore, best: state.stageScores[key], prev,
+        max: maxStageScore(key), mistakes: state.runMistakes || 0
+      };
+      state.activeStageKey = null;
+      state.runScore = 0;
+      state.runMistakes = 0;
+      syncDisplayScore();
+      saveProgress();
+      updateHUD();
+    }
+
+    function discardActiveStageRun() {
+      state.activeStageKey = null;
+      state.runScore = 0;
+      state.runMistakes = 0;
+      state.combo = 0;
+      syncDisplayScore();
+      updateHUD();
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem('pictograph_solvers_v4', JSON.stringify({
+          stageScores: state.stageScores,
+          maxCombo: state.maxCombo,
+          cleared: Array.from(state.clearedEpisodes)
+        }));
+      } catch (e) {}
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem('pictograph_solvers_v4');
+        if (raw) {
+          const d = JSON.parse(raw);
+          if (d.stageScores && typeof d.stageScores === 'object') state.stageScores = d.stageScores;
+          if (typeof d.maxCombo === 'number') state.maxCombo = d.maxCombo;
+          if (Array.isArray(d.cleared)) state.clearedEpisodes = new Set(d.cleared);
+          syncDisplayScore();
+        }
+      } catch (e) {}
+    }
+
+    // 점수는 진행 중인 단계(튜토리얼·에피소드)에서만 쌓인다. 끝난 단계에서 다시 눌러도 점수가 늘지 않는다.
+    function addScore(pts, incrementCombo = true) {
+      if (!state.activeStageKey) return 0;
+      if (incrementCombo) {
+        state.combo += 1;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+      }
+      const gained = pts + (incrementCombo ? state.combo * 10 : 0);
+      state.runScore += gained;
+      syncDisplayScore();
+      updateHUD();
+      return gained;
+    }
+
+    // 단계별 만점 (콤보 보너스까지 모두 받았을 때)
+    function maxStageScore(key) {
+      if (key === 'tut') return 100 + 10;
+      const ep = EPISODES.find(e => `ep${e.id}` === key);
+      if (!ep) return 0;
+      const n = ep.items.length, q = ep.quizzes.length;
+      let combo = 0, total = 0;
+      for (let i = 0; i < n; i++) { combo++; total += 50 + combo * 10; }
+      combo++; total += 300 + combo * 10;
+      for (let i = 0; i < q; i++) { combo++; total += 200 + combo * 10; }
+      return total;
+    }
+    function maxTotalScore() {
+      return maxStageScore('tut') + EPISODES.reduce((a, ep) => a + maxStageScore(`ep${ep.id}`), 0);
+    }
+    function finalRankInfo() {
+      const max = maxTotalScore();
+      const pct = Math.min(100, Math.round((state.score / max) * 100));
+      const rank = pct >= 90 ? 'S' : pct >= 75 ? 'A' : pct >= 60 ? 'B' : 'C';
+      const title = { S: '전설의 그림그래프 마스터', A: '특급 데이터 추리 요원', B: '성실한 방과 후 해결사', C: '쑥쑥 크는 새내기 해결사' }[rank];
+      return { max, pct, rank, title };
+    }
+
+    function resetCombo() {
+      state.combo = 0;
+      updateHUD();
+    }
+
+    function deductScore(pts) {
+      if (!state.activeStageKey) return;
+      state.combo = 0;
+      state.runMistakes = (state.runMistakes || 0) + 1;
+      state.runScore = Math.max(0, state.runScore - pts);
+      syncDisplayScore();
+      updateHUD();
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = 'cyan') {
+      const box = document.getElementById('toast-box');
+      const inner = document.getElementById('toast-inner');
+      const colorMap = {
+        cyan: 'border-cyan-400 text-cyan-200',
+        emerald: 'border-emerald-400 text-emerald-200',
+        amber: 'border-amber-400 text-amber-200',
+        rose: 'border-rose-400 text-rose-200'
+      };
+      inner.className = `cyber-panel px-4 py-2.5 text-xs sm:text-sm font-bold shadow-2xl ${colorMap[type] || colorMap.cyan}`;
+      inner.textContent = msg;
+      box.classList.remove('opacity-0', 'translate-y-2');
+      box.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100', 'translate-y-0');
+        box.classList.add('opacity-0', 'translate-y-2');
+      }, 2400);
+    }
+
+    function fireConfetti() {
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 70,
+          spread: 68,
+          origin: { y: 0.65 },
+          colors: ['#00e5ff', '#c084fc', '#ff9f1c', '#34d399']
+        });
+      }
+    }
+
+    function updateHUD() {
+      const clearedText = `${state.clearedEpisodes.size} / ${EPISODES.length}`;
+      document.getElementById('hud-score').textContent = state.score.toLocaleString();
+      document.getElementById('hud-combo').textContent = `${state.combo}x`;
+      document.getElementById('hud-cleared').textContent = clearedText;
+      document.getElementById('hud-score-m').textContent = state.score.toLocaleString();
+      document.getElementById('hud-combo-m').textContent = `${state.combo}x`;
+      document.getElementById('hud-cleared-m').textContent = clearedText;
+    }
+
+    function startEpisode(index) {
+      if (!isEpisodeUnlocked(index)) {
+        SFX.error();
+        showToast(`EPISODE 0${index}을(를) 먼저 클리어하면 열립니다!`, 'amber');
+        return;
+      }
+      randomizeEpisode(index);
+      SFX.episodeStart();
+      state.epIndex = index;
+      state.activeStageKey = `ep${EPISODES[index].id}`;
+      state.runScore = 0;
+      state.runMistakes = 0;
+      state.combo = 0;
+      syncDisplayScore();
+      state.screen = 'BRIEFING';
+      state.dialogueStep = 0;
+      state.clearStep = 0;
+      state.lastBgKey = EPISODES[index].briefing[0].bg;
+      state.locationJustChanged = true;
+      state.scannedIds = new Set();
+      state.graphData = {};
+      EPISODES[index].items.forEach(item => { state.graphData[item.id] = []; });
+      state.rowErrors = {};
+      state.showHintNumbers = false;
+      state.quizIndex = 0;
+      state.quizAnswered = false;
+      state.quizSelected = null;
+      state.quizHint = '';
+      closeModal();
+      render();
+      showEpisodeSplash(EPISODES[index]);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    let epSplashTimer = null;
+    function hideEpisodeSplash() {
+      const root = document.getElementById('ep-splash-root');
+      if (!root) return;
+      clearTimeout(epSplashTimer);
+      root.classList.add('hidden');
+      root.classList.remove('flex', 'ep-splash-overlay');
+      root.innerHTML = '';
+    }
+
+    function showEpisodeSplash(ep) {
+      const root = document.getElementById('ep-splash-root');
+      if (!root || !ep) return;
+      clearTimeout(epSplashTimer);
+      const accentHex = ep.accent === 'cyan' ? '#00e5ff' : ep.accent === 'amber' ? '#ff9f1c' : ep.accent === 'rose' ? '#fb7185' : '#c084fc';
+      const bgInfo = BACKGROUNDS[ep.mainBg] || BACKGROUNDS.hq;
+
+      root.innerHTML = `
+        <div class="ep-splash-band w-[112%] py-7 sm:py-10 px-6 text-center shadow-2xl" style="border-top: 4px solid ${accentHex}; border-bottom: 4px solid ${accentHex}; box-shadow: 0 0 45px ${accentHex}55;">
+          <div style="transform: skewY(4deg);">
+            <div class="text-[11px] sm:text-xs font-black tracking-[0.28em] uppercase" style="color:${accentHex};">
+              AFTER-SCHOOL SOLVERS // MISSION START
+            </div>
+            <div class="font-display mt-1.5 text-4xl sm:text-6xl md:text-7xl tracking-wider text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.85)]">
+              ${ep.code}
+            </div>
+            <div class="mt-2 text-base sm:text-2xl font-black text-white">
+              ${ep.title}
+            </div>
+            <div class="mt-1.5 inline-flex items-center gap-2 rounded-full bg-slate-950/80 border border-slate-700 px-3.5 py-1 text-xs sm:text-sm font-bold text-slate-200">
+              <span>📍 ${bgInfo.name}</span>
+              <span class="text-slate-500">|</span>
+              <span style="color:${accentHex};">${ep.category.split(' · ')[1].trim()}</span>
+            </div>
+          </div>
+        </div>
+      `;
+      root.classList.remove('hidden', 'ep-splash-overlay');
+      void root.offsetWidth;
+      root.classList.add('flex', 'ep-splash-overlay');
+      epSplashTimer = setTimeout(hideEpisodeSplash, 2050);
+    }
+
+    function startTutorial() {
+      SFX.click();
+      state.tutTarget = randInt(1, 4) * 10 + randInt(2, 8);
+      state.activeStageKey = 'tut';
+      state.runScore = 0;
+      state.runMistakes = 0;
+      state.combo = 0;
+      syncDisplayScore();
+      state.screen = 'TUTORIAL';
+      state.tutIcons = [];
+      state.tutDone = false;
+      closeModal();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 6. SHARED VISUAL NOVEL STAGE RENDERER (Fluid across all orientations!)
+    // =========================================================================
+    function renderVisualNovelStage(line, stepIdx, totalSteps, nextAction, nextLabel, skipHtml = '') {
+      const bgInfo = BACKGROUNDS[line.bg] || BACKGROUNDS.hq;
+      const speaker = CHARACTERS[line.speaker];
+      const shot = line.shot || 'full';
+      const animClass = line.anim ? `anim-${line.anim}` : 'anim-enter';
+
+      const posMap = {
+        left:   'left: 3%;',
+        center: 'left: 50%; transform: translateX(-50%);',
+        right:  'right: 3%;'
+      };
+
+      const spritesHtml = shot === 'closeup'
+        ? `
+          <div class="vn-closeup-strip" style="--cutin-color:${speaker.color};">
+            <img src="${getCharSprite(speaker.id, line.pose)}" alt="${speaker.name}" class="vn-closeup-face" />
+            <div class="absolute left-4 sm:left-6 top-2.5 slant-badge px-2.5 py-0.5 text-[10px] sm:text-[11px] font-black text-slate-950" style="background:${speaker.color};">
+              <span>FOCUS CUT-IN · ${speaker.name}</span>
+            </div>
+          </div>
+        `
+        : (line.stage || [{ id: line.speaker, pos: 'center', pose: line.pose }]).map(actor => {
+            const isSpeaker = actor.id === line.speaker;
+            const spriteUrl = getCharSprite(actor.id, isSpeaker ? (line.pose || actor.pose) : actor.pose);
+            const shotCls = isSpeaker ? `shot-${shot}` : 'shot-full';
+            const stateCls = isSpeaker ? `active ${animClass}` : 'inactive';
+            const glowStyle = isSpeaker ? `filter: drop-shadow(0 0 18px ${CHARACTERS[actor.id].color}55) drop-shadow(0 12px 22px rgba(0,0,0,0.7));` : '';
+            return `
+              <img
+                src="${spriteUrl}"
+                alt="${CHARACTERS[actor.id].name}"
+                class="vn-sprite ${shotCls} ${stateCls}"
+                style="${posMap[actor.pos] || posMap.center} ${glowStyle}"
+              />
+            `;
+          }).join('');
+
+
+      return `
+        <div class="vn-stage">
+          <div class="vn-bg" style="background-image: url('${bgInfo.img}');"></div>
+          <div class="vn-bg-vignette"></div>
+
+          <!-- Top-Left Location HUD Tag -->
+          <div class="absolute left-2.5 top-2.5 sm:left-3.5 sm:top-3 z-30 flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <div class="slant-badge bg-slate-950/85 border border-cyan-400/60 px-3 py-1 shadow-lg backdrop-blur-sm">
+              <span class="text-[11px] sm:text-xs font-black text-cyan-300">📍 ${bgInfo.name} <span class="text-slate-400 font-medium hidden md:inline">· ${bgInfo.sub}</span></span>
+            </div>
+
+          </div>
+
+          ${state.locationJustChanged ? `
+            <div class="loc-shift-banner pointer-events-none absolute left-4 sm:left-6 top-14 z-30 bg-gradient-to-r from-cyan-400 to-violet-500 px-4 sm:px-5 py-1.5 text-slate-950 font-black text-xs sm:text-sm shadow-xl">
+              <span class="inline-block" style="transform: skewX(10deg);">LOCATION MOVE ▶ ${bgInfo.name}</span>
+            </div>
+          ` : ''}
+
+          ${spritesHtml}
+
+          <!-- Bottom Visual Novel Dialogue Overlay -->
+          <div class="absolute inset-x-2.5 bottom-2.5 z-30 sm:inset-x-5 sm:bottom-4">
+            <div class="vn-dialogue-box rounded-lg border-2 bg-slate-950/92 p-3.5 sm:p-5 backdrop-blur-md shadow-2xl" style="border-color:${speaker.borderHex}99;">
+              <div class="mb-1.5 sm:mb-2 flex items-center justify-between gap-2">
+                <span class="slant-badge px-3 py-0.5 sm:py-1 text-xs sm:text-sm font-black text-slate-950 shadow-md" style="background:${speaker.color};">
+                  <span>${speaker.name} · ${speaker.role.split('·')[1].trim()}</span>
+                </span>
+                <span class="text-[11px] sm:text-xs font-bold text-slate-400 tabular-nums">${stepIdx + 1} / ${totalSteps}</span>
+              </div>
+              <p class="vn-dialogue-text min-h-[48px] sm:min-h-[54px] text-sm sm:text-base md:text-lg font-bold leading-relaxed text-white">
+                “${line.text}”
+              </p>
+              <div class="mt-2.5 sm:mt-3 flex items-center justify-between gap-2">
+                <div>${skipHtml}</div>
+                <button data-action="${nextAction}" class="slant-btn bg-gradient-to-r from-cyan-400 to-sky-400 px-4 sm:px-6 py-2 text-xs sm:text-sm font-black text-slate-950 shadow-lg shadow-cyan-500/25">
+                  <span>${nextLabel}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderPhaseBar(ep, currentScreen) {
+      const steps = [
+        { key: 'BRIEFING', label: '1. 스토리' },
+        { key: 'COLLECT',  label: '2. 데이터 수집' },
+        { key: 'GRAPH',    label: '3. 그림그래프' },
+        { key: 'QUIZ',     label: '4. 추리' }
+      ];
+      const idxMap = { BRIEFING: 0, COLLECT: 1, GRAPH: 2, QUIZ: 3, CLEAR: 4 };
+      const curIdx = idxMap[currentScreen] ?? 0;
+
+      return `
+        <div class="mb-3 sm:mb-4 flex flex-wrap items-center justify-between gap-2 sm:gap-3 cyber-panel px-3.5 py-2.5 sm:px-4 sm:py-3">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="slant-badge bg-cyan-500/20 border border-cyan-400/50 px-2 py-0.5 text-[10px] sm:text-[11px] font-black text-cyan-300">
+                <span>${ep.code}</span>
+              </span>
+              <span class="text-[11px] sm:text-xs font-bold text-slate-400 truncate">${ep.category}</span>
+            </div>
+            <h1 class="mt-0.5 text-sm sm:text-lg font-black text-white truncate">${ep.title}</h1>
+          </div>
+          <div class="flex flex-wrap items-center gap-1 sm:gap-1.5">
+            ${steps.map((s, i) => {
+              const active = i === curIdx;
+              const done = i < curIdx;
+              const cls = active
+                ? 'bg-cyan-400 text-slate-950 font-black shadow-md shadow-cyan-500/30'
+                : done
+                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-bold'
+                  : 'bg-slate-800/80 text-slate-400 border border-slate-700 font-medium';
+              return `<span class="rounded px-2 py-0.5 sm:px-2.5 sm:py-1 text-[10px] sm:text-xs ${cls}">${done ? '✓ ' : ''}${s.label}</span>`;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. SCREEN RENDERERS (Fixed Hero Headroom + Mobile/Tablet Responsive)
+    // =========================================================================
+    function renderTitle() {
+      const hq = BACKGROUNDS.hq;
+      return `
+        <section class="space-y-5 sm:space-y-6">
+          <!-- Visual Novel Hero Banner (Generous headroom so character hair & hands NEVER clip!) -->
+          <div class="relative overflow-hidden rounded-lg border border-cyan-400/40 shadow-2xl">
+            <div class="absolute inset-0 bg-cover bg-center" style="background-image:url('${hq.img}');"></div>
+            <div class="absolute inset-0 bg-gradient-to-b md:bg-gradient-to-r from-slate-950/95 via-slate-950/82 to-slate-950/35"></div>
+
+            <div class="relative z-10 grid gap-4 md:grid-cols-12 items-end px-5 pt-6 pb-0 sm:px-8 sm:pt-8">
+              <div class="md:col-span-6 space-y-3.5 pb-4 md:pb-8 self-center">
+                <div class="inline-flex flex-wrap items-center gap-2">
+                  <span class="slant-badge bg-cyan-400 px-3 py-1 text-[11px] sm:text-xs font-black text-slate-950">
+                    <span>초등 3학년 수학 6단원</span>
+                  </span>
+                  <span class="slant-badge bg-violet-500/30 border border-violet-400/60 px-3 py-1 text-[11px] sm:text-xs font-bold text-violet-100">
+                    <span>비주얼노벨 × 그림그래프</span>
+                  </span>
+                </div>
+                <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl leading-tight text-white drop-shadow">
+                  방과 후 해결사 3인방:<br/>
+                  <span class="bg-gradient-to-r from-cyan-300 via-violet-300 to-amber-300 bg-clip-text text-transparent">그림그래프 대작전</span>
+                </h1>
+                <p class="text-xs sm:text-sm lg:text-base text-slate-200 leading-relaxed">
+                  비밀 아지트에서 급식실, 빵집, 공원, 그리고 도서관 대축제까지!<br class="hidden sm:inline"/>
+                  현장을 누비며 데이터를 모으고 <strong>그림그래프</strong>로 동네 사건을 추리하자!
+                </p>
+                <div class="flex flex-wrap gap-2.5 sm:gap-3 pt-1">
+                  <button data-action="start-tutorial" class="slant-btn glow-cyan bg-gradient-to-r from-cyan-400 to-sky-400 px-5 sm:px-6 py-2.5 sm:py-3 text-xs sm:text-base font-black text-slate-950 shadow-lg shadow-cyan-500/30">
+                    <span>⚡ 작전 개시 (30초 튜토리얼)</span>
+                  </button>
+                  <button data-action="start-ep" data-ep="0" class="slant-btn border border-violet-400/70 bg-slate-950/75 px-4 sm:px-5 py-2.5 sm:py-3 text-xs sm:text-base font-bold text-violet-100 hover:bg-violet-500/30">
+                    <span>에피소드 1 바로 시작 ▶</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Box-Free Trio Stage with explicit top padding & fluid max-h so heads NEVER cut off -->
+              <div class="hero-trio-stage md:col-span-6 relative h-[255px] sm:h-[320px] lg:h-[365px] pt-5 sm:pt-7 flex items-end justify-center">
+                <img src="${CHARACTERS.taeo.sprites.cheer}" alt="태오" class="absolute left-0 sm:left-2 bottom-0 h-[82%] max-h-[290px] w-auto object-contain object-bottom drop-shadow-[0_10px_22px_rgba(0,0,0,0.75)]" />
+                <img src="${CHARACTERS.seoyoon.sprites.smile}" alt="서윤" class="absolute right-0 sm:right-2 bottom-0 h-[84%] max-h-[295px] w-auto object-contain object-bottom drop-shadow-[0_10px_22px_rgba(0,0,0,0.75)]" />
+                <img src="${CHARACTERS.hangyeol.sprites.base}" alt="한결" class="relative z-10 h-[90%] max-h-[320px] w-auto object-contain object-bottom drop-shadow-[0_12px_26px_rgba(0,229,255,0.35)]" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 3-Episode Roadmap Cards (1 col mobile, 3 cols tablet/desktop) -->
+          <div class="grid gap-3.5 sm:gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            ${EPISODES.map((ep, i) => {
+              const cleared = state.clearedEpisodes.has(ep.id);
+              const unlocked = isEpisodeUnlocked(i);
+              const bgImg = BACKGROUNDS[ep.mainBg].img;
+              const accentBorder = !unlocked ? 'border-slate-700/70 opacity-65' : ep.accent === 'cyan' ? 'border-cyan-400/45' : ep.accent === 'amber' ? 'border-amber-400/45' : ep.accent === 'rose' ? 'border-rose-400/55' : 'border-violet-400/45';
+              const accentText = !unlocked ? 'text-slate-400' : ep.accent === 'cyan' ? 'text-cyan-300' : ep.accent === 'amber' ? 'text-amber-300' : ep.accent === 'rose' ? 'text-rose-300' : 'text-violet-300';
+              return `
+                <button data-action="start-ep" data-ep="${i}" class="cyber-panel ${unlocked ? 'scan-card hover:-translate-y-1' : 'cursor-not-allowed'} ${accentBorder} overflow-hidden text-left flex flex-col justify-between transition">
+                  <div>
+                    <div class="relative h-24 sm:h-28 w-full overflow-hidden border-b border-slate-800">
+                      <img src="${bgImg}" alt="${BACKGROUNDS[ep.mainBg].name}" class="h-full w-full object-cover ${unlocked ? '' : 'grayscale brightness-50'}" />
+                      <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/25 to-transparent"></div>
+                      <span class="absolute left-3 bottom-2 text-[11px] font-bold text-slate-200">📍 ${BACKGROUNDS[ep.mainBg].name}</span>
+                      <span class="absolute right-2.5 top-2.5 rounded px-2 py-0.5 text-[10px] sm:text-[11px] font-black ${cleared ? 'bg-emerald-500/90 text-slate-950' : unlocked ? 'bg-cyan-400/90 text-slate-950' : 'bg-slate-950/90 text-slate-400 border border-slate-700'}">
+                        ${cleared ? '✓ 클리어' : unlocked ? '도전 가능' : '🔒 잠김'}
+                      </span>
+                    </div>
+                    <div class="p-3.5 sm:p-4 pb-2">
+                      <div class="text-[11px] sm:text-xs font-black tracking-wider ${accentText} mb-1">${ep.code}</div>
+                      <h3 class="text-sm sm:text-base font-black ${unlocked ? 'text-white' : 'text-slate-400'} mb-1">${ep.title}</h3>
+                      <p class="text-xs text-slate-400 leading-relaxed">${unlocked ? ep.subtitle : `EPISODE 0${i}을(를) 해결하면 해금됩니다.`}</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between border-t border-slate-800 px-3.5 sm:px-4 py-2.5 text-xs">
+                    <span class="font-bold text-slate-300">${ep.category.split(' · ')[1].trim()}</span>
+                    <span class="font-black ${accentText}">${unlocked ? (cleared ? '새 숫자로 재도전 ▶' : '출동하기 ▶') : '🔒 잠김'}</span>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderTutorial() {
+      const seoyoon = CHARACTERS.seoyoon;
+      const sum = state.tutIcons.reduce((a, b) => a + b, 0);
+
+      return `
+        <section class="space-y-4">
+          <div class="scene-backdrop-wrap cyber-panel cyber-panel-violet p-4 sm:p-6">
+            <div class="scene-backdrop-bg" style="background-image:url('${BACKGROUNDS.hq.img}');"></div>
+            <div class="relative z-10 grid gap-5 md:grid-cols-12 items-end">
+              <!-- Box-Free Seoyoon Standing Sprite -->
+              <div class="md:col-span-4 flex flex-col items-center justify-end pt-2">
+                <img src="${seoyoon.sprites.smile}" alt="서윤" class="h-[220px] sm:h-[280px] md:h-[320px] w-auto object-contain object-bottom drop-shadow-[0_12px_24px_rgba(192,132,252,0.4)] anim-enter" />
+                <span class="-mt-2 slant-badge bg-violet-500 px-3.5 py-0.5 text-xs font-black text-slate-950 shadow-lg">
+                  <span>ANALYST · 서윤</span>
+                </span>
+              </div>
+
+              <!-- Quick Tutorial Lesson + Picture-Button Interactive Practice -->
+              <div class="md:col-span-8 space-y-3.5">
+                <div>
+                  <span class="text-[11px] sm:text-xs font-black tracking-widest text-violet-300 uppercase">비밀 아지트 · 30초 속성 브리핑</span>
+                  <h2 class="mt-1 text-lg sm:text-2xl font-black text-white">첫 사건 출동 전, 그림그래프부터 익혀두자!</h2>
+                  <p class="mt-1.5 text-xs sm:text-sm text-slate-200 leading-relaxed">
+                    안녕! 난 해결사 3인방의 분석가 서윤이야. <strong>그림그래프</strong>는 조사한 수를 그림의 크기로 나타낸 그래프야.<br/>
+                    아래 <strong>그림이 나타내는 수</strong>를 보고, 버튼의 <strong>그림 크기</strong>를 골라 직접 찍어 보자!
+                  </p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 sm:gap-3 rounded-lg border border-slate-700/80 bg-slate-950/85 p-3">
+                  <div class="flex items-center gap-2.5 sm:gap-3">
+                    <div class="shrink-0">${getPictoSVG('tutorial', 10, 40)}</div>
+                    <div>
+                      <div class="text-xs sm:text-sm font-black text-cyan-300">큰 그림 = 10명</div>
+                      <div class="text-[11px] sm:text-xs text-slate-400">십의 자리 숫자만큼!</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2.5 sm:gap-3">
+                    <div class="shrink-0">${getPictoSVG('tutorial', 1, 24)}</div>
+                    <div>
+                      <div class="text-xs sm:text-sm font-black text-emerald-300">작은 그림 = 1명</div>
+                      <div class="text-[11px] sm:text-xs text-slate-400">일의 자리 숫자만큼!</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="rounded-lg border-2 ${state.tutDone ? 'border-emerald-400 bg-emerald-950/35' : 'border-cyan-400/50 bg-slate-950/85'} p-3.5 sm:p-4 space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-xs sm:text-base font-black text-white">
+                      🎯 연습 미션: 축구공을 좋아하는 친구 <span class="text-cyan-300 text-base sm:text-lg">${state.tutTarget}명</span>을 그림으로 나타내 봐!
+                    </div>
+                    <div class="text-xs font-bold text-slate-300">
+                      현재 합계: <span class="text-sm sm:text-base font-black ${sum === state.tutTarget ? 'text-emerald-400' : 'text-amber-300'}">${sum}명</span>
+                    </div>
+                  </div>
+
+                  <div class="min-h-[62px] flex flex-wrap items-center gap-2 rounded bg-slate-900/90 border border-slate-800 p-2.5 sm:p-3">
+                    ${state.tutIcons.length === 0
+                      ? '<span class="text-xs text-slate-400">아래의 큰 그림·작은 그림 버튼을 눌러 배치해 보세요! (배치된 그림을 누르면 지워져요)</span>'
+                      : state.tutIcons.map((val, idx) => `
+                          <button data-action="tut-remove" data-idx="${idx}" title="클릭해서 삭제" class="icon-pop hover:scale-110 transition focus:outline-none">
+                            ${getPictoSVG('tutorial', val, val === 10 ? 42 : 24)}
+                          </button>
+                        `).join('')
+                    }
+                  </div>
+
+                  <div class="flex flex-wrap items-center justify-between gap-2.5">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                      <button data-action="tut-add" data-val="10" title="큰 그림 추가" aria-label="큰 그림 추가" class="picto-add-btn bg-cyan-500/20 border-2 border-cyan-400 hover:bg-cyan-500/35">
+                        ${getPictoSVG('tutorial', 10, 38)}
+                        <span class="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-cyan-400 text-xs font-black text-slate-950">+</span>
+                      </button>
+                      <button data-action="tut-add" data-val="1" title="작은 그림 추가" aria-label="작은 그림 추가" class="picto-add-btn bg-emerald-500/20 border-2 border-emerald-400 hover:bg-emerald-500/35">
+                        ${getPictoSVG('tutorial', 1, 24)}
+                        <span class="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-400 text-xs font-black text-slate-950">+</span>
+                      </button>
+                      <button data-action="tut-clear" class="rounded border border-slate-600 bg-slate-800 px-3 py-2 text-xs font-bold text-slate-300 hover:bg-slate-700">
+                        초기화
+                      </button>
+                    </div>
+
+                    ${state.tutDone
+                      ? `<button data-action="start-ep" data-ep="0" class="slant-btn glow-cyan bg-gradient-to-r from-emerald-400 to-cyan-400 px-5 py-2 text-xs sm:text-sm font-black text-slate-950">
+                           <span>완벽해! 에피소드 1 출동 ▶</span>
+                         </button>`
+                      : `<button data-action="tut-check" class="slant-btn bg-violet-500 px-5 py-2 text-xs sm:text-sm font-black text-white hover:bg-violet-400">
+                           <span>확인하기 ✓</span>
+                         </button>`
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderBriefing() {
+      const ep = EPISODES[state.epIndex];
+      const line = ep.briefing[state.dialogueStep];
+      const isLast = state.dialogueStep >= ep.briefing.length - 1;
+      const skipHtml = `<button data-action="skip-briefing" class="text-[11px] sm:text-xs font-bold text-slate-400 hover:text-cyan-300">스토리 건너뛰기 ⏭</button>`;
+
+      return `
+        <section>
+          ${renderPhaseBar(ep, 'BRIEFING')}
+          ${renderVisualNovelStage(
+            line,
+            state.dialogueStep,
+            ep.briefing.length,
+            'next-briefing',
+            isLast ? '현장 데이터 수집 시작 ▶' : '다음 대화 ▶',
+            skipHtml
+          )}
+        </section>
+      `;
+    }
+
+    function renderCollect() {
+      const ep = EPISODES[state.epIndex];
+      const allScanned = state.scannedIds.size === ep.items.length;
+      const bgInfo = BACKGROUNDS[ep.mainBg];
+
+      return `
+        <section>
+          ${renderPhaseBar(ep, 'COLLECT')}
+
+          <div class="scene-backdrop-wrap p-3.5 sm:p-5 border border-amber-400/30 bg-slate-950/75 space-y-4">
+            <div class="scene-backdrop-bg" style="background-image:url('${bgInfo.img}');"></div>
+
+            <div class="relative z-10 cyber-panel cyber-panel-amber px-3.5 py-3 flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
+              <img src="${CHARACTERS.taeo.sprites.base}" alt="태오" class="h-20 sm:h-24 w-auto object-contain drop-shadow-[0_6px_14px_rgba(255,159,28,0.45)] shrink-0" />
+              <div class="flex-1 text-center sm:text-left">
+                <div class="text-xs font-black text-amber-300">📍 ${bgInfo.name} · 태오의 현장 조사</div>
+                <p class="text-xs sm:text-base font-bold text-white mt-0.5">${ep.collectIntro}</p>
+              </div>
+              <div class="shrink-0 rounded bg-slate-950/90 border border-amber-400/50 px-4 py-1.5 sm:py-2 text-center">
+                <div class="text-[10px] sm:text-[11px] font-bold text-slate-400">수집 진행률</div>
+                <div class="text-base sm:text-lg font-black text-amber-300 tabular-nums">${state.scannedIds.size} / ${ep.items.length}</div>
+              </div>
+            </div>
+
+            <div class="relative z-10 grid gap-4 lg:grid-cols-12">
+              <div class="lg:col-span-7 grid gap-3 sm:grid-cols-2">
+                ${ep.items.map(item => {
+                  const done = state.scannedIds.has(item.id);
+                  return `
+                    <button data-action="scan-item" data-id="${item.id}" class="cyber-panel scan-card p-3.5 sm:p-4 text-left transition ${done ? 'border-emerald-400/80 bg-emerald-950/25' : 'border-amber-400/50 hover:border-cyan-400 hover:-translate-y-1'}">
+                      <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <span class="text-[11px] sm:text-xs font-bold ${done ? 'text-emerald-300' : 'text-amber-300'}">${item.location}</span>
+                        <span class="rounded px-2 py-0.5 text-[10px] sm:text-[11px] font-black shrink-0 ${done ? 'bg-emerald-500/25 text-emerald-300' : 'bg-amber-500/20 text-amber-200'}">
+                          ${done ? '✓ 수집 완료' : '눌러서 스캔'}
+                        </span>
+                      </div>
+                      <div class="text-base sm:text-lg font-black text-white">${item.name}</div>
+                      ${done
+                        ? `<div class="mt-1.5 flex items-baseline gap-1">
+                             <span class="text-xl sm:text-2xl font-black text-cyan-300 tabular-nums">${item.value}</span>
+                             <span class="text-xs sm:text-sm font-bold text-slate-300">${ep.unitLabel}</span>
+                           </div>
+                           <p class="mt-1 text-xs text-slate-300">${item.note}</p>`
+                        : `<div class="mt-2.5 flex items-center gap-2 text-xs font-bold text-slate-400">
+                             <span class="inline-block h-2 w-2 rounded-full bg-amber-400 animate-ping"></span>
+                             <span>현장 기록 확인 대기 중...</span>
+                           </div>`
+                      }
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="lg:col-span-5 cyber-panel p-4 sm:p-5 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-2.5">
+                    <h3 class="text-sm sm:text-base font-black text-cyan-300">📋 실시간 수집 조사 표</h3>
+                    <span class="text-xs font-bold text-slate-400">단위: ${ep.unitLabel}</span>
+                  </div>
+                  <table class="w-full text-xs sm:text-sm border-collapse">
+                    <thead>
+                      <tr class="border-b border-slate-700 text-slate-400 text-xs">
+                        <th class="py-2 text-left">항목</th>
+                        <th class="py-2 text-right">조사한 수</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${ep.items.map(item => {
+                        const done = state.scannedIds.has(item.id);
+                        return `
+                          <tr class="border-b border-slate-800/80">
+                            <td class="py-2 font-bold text-white">${item.name}</td>
+                            <td class="py-2 text-right font-black tabular-nums ${done ? 'text-cyan-300' : 'text-slate-600'}">
+                              ${done ? `${item.value}${ep.unitLabel}` : '???'}
+                            </td>
+                          </tr>
+                        `;
+                      }).join('')}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="mt-4">
+                  <button data-action="go-graph" ${allScanned ? '' : 'disabled'} class="slant-btn w-full py-2.5 sm:py-3 text-xs sm:text-base font-black ${allScanned ? 'glow-cyan bg-gradient-to-r from-cyan-400 to-emerald-400 text-slate-950' : 'bg-slate-800 text-slate-500'}">
+                    <span>${allScanned ? '📊 그림그래프 제작실로 이동 ▶' : `모든 현장 카드(${ep.items.length}곳)를 먼저 스캔하세요`}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderGraph() {
+      const ep = EPISODES[state.epIndex];
+      const bgInfo = BACKGROUNDS[ep.mainBg];
+
+      return `
+        <section class="space-y-3.5 sm:space-y-4">
+          ${renderPhaseBar(ep, 'GRAPH')}
+
+          <div class="scene-backdrop-wrap p-3 sm:p-5 border border-cyan-400/25 bg-slate-950/75 space-y-3.5 sm:space-y-4">
+            <div class="scene-backdrop-bg" style="background-image:url('${bgInfo.img}');"></div>
+
+            <div class="relative z-10 grid gap-3.5 lg:grid-cols-12">
+              <div class="lg:col-span-5 cyber-panel p-3.5 sm:p-4">
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="text-xs sm:text-sm font-black text-cyan-300">📋 수집한 조사 표 (목표 숫자)</h3>
+                  <span class="text-[11px] font-bold text-slate-400">단위: ${ep.unitLabel}</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2">
+                  ${ep.items.map(item => {
+                    const icons = state.graphData[item.id] || [];
+                    const curSum = icons.reduce((a, b) => a + b, 0);
+                    const isMatch = state.showHintNumbers && curSum === item.value;
+                    return `
+                      <div class="rounded border ${isMatch ? 'border-emerald-400/70 bg-emerald-950/30' : 'border-slate-700/80 bg-slate-900/90'} px-2.5 py-2 flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-200 truncate mr-1">${item.name}</span>
+                        <span class="text-sm font-black text-cyan-300 tabular-nums">${item.value}</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div class="lg:col-span-7 cyber-panel cyber-panel-violet p-3.5 sm:p-4 flex flex-col justify-between gap-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5">
+                    <img src="${CHARACTERS.seoyoon.sprites.smile}" alt="서윤" class="h-12 sm:h-14 w-auto object-contain drop-shadow-[0_4px_10px_rgba(192,132,252,0.5)] shrink-0" />
+                    <div>
+                      <div class="text-xs font-black text-violet-300">서윤의 그림이 나타내는 수 안내</div>
+                      <div class="text-[11px] sm:text-xs text-slate-200">버튼의 <strong>그림 크기</strong>를 보고 표의 숫자만큼 배치해 봐!</div>
+                    </div>
+                  </div>
+                  <button data-action="toggle-hint" class="rounded border ${state.showHintNumbers ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200' : 'border-violet-400/60 bg-violet-500/15 text-violet-200'} px-2.5 py-1.5 text-[11px] sm:text-xs font-bold hover:brightness-110">
+                    ${state.showHintNumbers ? '💡 합계 힌트 ON' : '💡 합계 힌트 켜기'}
+                  </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 sm:gap-4 rounded bg-slate-950/85 border border-slate-800 px-3 py-2">
+                  ${ep.units.map(u => `
+                    <div class="flex items-center gap-1.5 sm:gap-2">
+                      ${getPictoSVG(ep.theme, u.value, Math.min(u.px, 36))}
+                      <span class="text-xs sm:text-sm font-black text-white">${u.label}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Pictograph Builder Board (Picture-Only Buttons!) -->
+            <div class="relative z-10 cyber-panel p-3.5 sm:p-5 space-y-3">
+              ${ep.items.map(item => {
+                const icons = state.graphData[item.id] || [];
+                const curSum = icons.reduce((a, b) => a + b, 0);
+                const errMsg = state.rowErrors[item.id] || '';
+                const indexedIcons = icons.map((val, origIdx) => ({ val, origIdx }))
+                  .sort((a, b) => b.val - a.val);
+
+                return `
+                  <div class="rounded-lg border ${errMsg ? 'border-rose-400 bg-rose-950/20' : 'border-slate-700/80 bg-slate-900/80'} p-3 sm:p-4 transition">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                      <div class="flex items-center gap-2">
+                        <span class="text-sm sm:text-base font-black text-white">${item.name}</span>
+                        <span class="rounded bg-cyan-500/20 border border-cyan-400/40 px-2 py-0.5 text-xs font-black text-cyan-300 tabular-nums">
+                          목표: ${item.value}${ep.unitLabel}
+                        </span>
+                        ${state.showHintNumbers
+                          ? `<span class="rounded px-2 py-0.5 text-xs font-black tabular-nums ${curSum === item.value ? 'bg-emerald-500/25 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
+                               현재: ${curSum}${ep.unitLabel}
+                             </span>`
+                          : ''}
+                      </div>
+
+                      <!-- Picture-Only Add Buttons (No numbers!) -->
+                      <div class="flex flex-wrap items-center gap-2">
+                        ${ep.units.map(u => {
+                          const btnStyle = u.value === 100
+                            ? 'bg-amber-500/15 border-2 border-amber-400 hover:bg-amber-500/30'
+                            : u.value === 10
+                              ? 'bg-cyan-500/15 border-2 border-cyan-400 hover:bg-cyan-500/30'
+                              : 'bg-emerald-500/15 border-2 border-emerald-400 hover:bg-emerald-500/30';
+                          const badgeBg = u.value === 100 ? 'bg-amber-400' : u.value === 10 ? 'bg-cyan-400' : 'bg-emerald-400';
+                          const btnIconPx = u.value === 100 ? 38 : u.value === 10 ? 30 : 20;
+                          return `
+                            <button data-action="graph-add" data-id="${item.id}" data-val="${u.value}" title="${u.name} 추가" aria-label="${item.name}에 ${u.name} 추가" class="picto-add-btn ${btnStyle}">
+                              ${getPictoSVG(ep.theme, u.value, btnIconPx)}
+                              <span class="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full ${badgeBg} text-[11px] font-black text-slate-950 shadow">+</span>
+                            </button>
+                          `;
+                        }).join('')}
+                        <button data-action="graph-clear" data-id="${item.id}" class="rounded border border-slate-600 bg-slate-800 px-2.5 py-2 text-xs font-bold text-slate-300 hover:bg-slate-700">
+                          지우기
+                        </button>
+                      </div>
+                    </div>
+
+                    <div class="min-h-[58px] flex flex-wrap items-center gap-1.5 rounded bg-slate-950/90 border border-slate-800/90 px-2.5 py-2">
+                      ${indexedIcons.length === 0
+                        ? '<span class="text-xs text-slate-500">위 그림 버튼을 눌러 알맞은 크기의 그림을 배치하세요 (누르면 삭제)</span>'
+                        : indexedIcons.map(ic => {
+                            const uDef = ep.units.find(u => u.value === ic.val) || { px: 24 };
+                            return `
+                              <button data-action="graph-remove" data-id="${item.id}" data-idx="${ic.origIdx}" title="클릭해서 1개 제거" class="icon-pop hover:scale-110 transition focus:outline-none">
+                                ${getPictoSVG(ep.theme, ic.val, uDef.px)}
+                              </button>
+                            `;
+                          }).join('')
+                      }
+                    </div>
+
+                    ${errMsg ? `<div class="mt-2 text-xs font-bold text-rose-300">⚠ 서윤: ${errMsg}</div>` : ''}
+                  </div>
+                `;
+              }).join('')}
+
+              <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+                <div class="text-[11px] sm:text-xs text-slate-400">
+                  ※ 같은 크기의 그림이 10개 모이면 한 단계 더 큰 그림 1개로 바꿔서 나타내야 해요!
+                </div>
+                <button data-action="graph-submit" class="slant-btn glow-cyan w-full sm:w-auto bg-gradient-to-r from-cyan-400 via-sky-400 to-violet-400 px-7 py-3 text-sm sm:text-base font-black text-slate-950">
+                  <span>✓ 그림그래프 분석 완료 & 제출!</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderQuiz() {
+      const ep = EPISODES[state.epIndex];
+      const q = ep.quizzes[state.quizIndex];
+      const speaker = CHARACTERS[q.speaker];
+      const isLastQ = state.quizIndex >= ep.quizzes.length - 1;
+      const bgInfo = BACKGROUNDS[ep.mainBg];
+
+      return `
+        <section class="space-y-3.5 sm:space-y-4">
+          ${renderPhaseBar(ep, 'QUIZ')}
+
+          <div class="scene-backdrop-wrap p-3.5 sm:p-5 border border-cyan-400/25 bg-slate-950/75 space-y-4">
+            <div class="scene-backdrop-bg" style="background-image:url('${bgInfo.img}');"></div>
+
+            <div class="relative z-10 cyber-panel p-3.5 sm:p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <h3 class="text-xs sm:text-base font-black text-emerald-300">📊 내가 완성한 그림그래프 (보고 추리하기)</h3>
+                <div class="flex flex-wrap items-center gap-2.5 text-[11px] sm:text-xs font-bold text-slate-200">
+                  ${ep.units.map(u => `<span class="flex items-center gap-1">${getPictoSVG(ep.theme, u.value, Math.round(u.px * 0.6))} ${u.label}</span>`).join('')}
+                </div>
+              </div>
+              <div class="space-y-2">
+                ${ep.items.map(item => {
+                  const icons = (state.graphData[item.id] || []).slice().sort((a, b) => b - a);
+                  return `
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 rounded bg-slate-950/85 border border-slate-800 px-3 py-2">
+                      <div class="sm:w-28 shrink-0 text-xs sm:text-sm font-black text-white">${item.name}</div>
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        ${icons.map(val => {
+                          const uDef = ep.units.find(u => u.value === val) || { px: 24 };
+                          return getPictoSVG(ep.theme, val, Math.round(uDef.px * 0.78));
+                        }).join('')}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="relative z-10 cyber-panel p-4 sm:p-6" style="border-color: ${speaker.borderHex}77;">
+              <div class="flex flex-col sm:flex-row items-center gap-3.5 sm:gap-4 mb-4">
+                <img src="${getCharSprite(speaker.id, q.pose || 'base')}" alt="${speaker.name}" class="h-24 sm:h-32 w-auto object-contain shrink-0 drop-shadow-[0_6px_16px_rgba(0,0,0,0.7)] anim-enter" />
+                <div class="flex-1 text-center sm:text-left">
+                  <span class="slant-badge px-3 py-0.5 text-xs font-black text-slate-950" style="background:${speaker.color};">
+                    <span>${speaker.name}의 추리 질문 ${state.quizIndex + 1} / ${ep.quizzes.length}</span>
+                  </span>
+                  <h2 class="mt-2 text-sm sm:text-lg md:text-xl font-black text-white leading-snug">${q.question}</h2>
+                </div>
+              </div>
+
+              <div class="grid gap-2.5 sm:gap-3 sm:grid-cols-2">
+                ${q.options.map((opt, idx) => {
+                  let cls = 'quiz-opt-btn border-slate-600 bg-slate-900/90 text-white focus:outline-none';
+                  if (state.quizAnswered) {
+                    if (idx === q.correctIndex) cls = 'border-emerald-400 bg-emerald-500/25 text-emerald-100';
+                    else if (idx === state.quizSelected) cls = 'border-rose-400 bg-rose-500/20 text-rose-200';
+                    else cls = 'border-slate-800 bg-slate-900/50 text-slate-500';
+                  }
+                  return `
+                    <button data-action="quiz-answer" data-idx="${idx}" ${state.quizAnswered ? 'disabled' : ''} class="slant-btn border-2 px-4 py-3 text-xs sm:text-base font-bold text-left transition ${cls}">
+                      <span><strong class="text-cyan-400 mr-1">${idx + 1}.</strong> ${opt}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              ${state.quizHint ? `
+                <div class="mt-3.5 rounded border border-amber-400/50 bg-amber-500/10 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-amber-200">
+                  💡 서윤의 힌트: ${state.quizHint}
+                </div>
+              ` : ''}
+
+              ${state.quizAnswered ? `
+                <div class="mt-4 rounded border border-emerald-400/60 bg-emerald-500/15 p-3.5 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                  <div class="text-xs sm:text-sm font-bold text-emerald-100">✅ ${q.feedback}</div>
+                  <button data-action="quiz-next" class="slant-btn shrink-0 bg-emerald-400 px-5 sm:px-6 py-2 text-xs sm:text-sm font-black text-slate-950">
+                    <span>${isLastQ ? '사건 해결 스토리 보기 ▶' : '다음 질문 ▶'}</span>
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderClear() {
+      const ep = EPISODES[state.epIndex];
+      const line = ep.clearDialogue[state.clearStep] || ep.clearDialogue[0];
+      const isLastClear = state.clearStep >= ep.clearDialogue.length - 1;
+      const hasNextEp = state.epIndex < EPISODES.length - 1;
+
+      const nextAction = isLastClear
+        ? (hasNextEp ? 'clear-next-ep' : 'go-ending')
+        : 'next-clear-line';
+      const nextLabel = isLastClear
+        ? (hasNextEp ? '다음 작전 출동 ▶' : '🏆 최종 랭크 확인 ▶')
+        : '다음 대사 ▶';
+
+      const res = state.lastStageResult && state.lastStageResult.key === `ep${ep.id}` ? state.lastStageResult : null;
+      const resHtml = res
+        ? `<span class="mt-1 block text-[11px] sm:text-xs font-bold text-slate-300 tabular-nums">이번 작전 <strong class="text-cyan-300">${res.run.toLocaleString()}</strong> / ${res.max.toLocaleString()}점${res.mistakes ? ` · 실수 ${res.mistakes}번` : ' · 실수 0번!'}${res.prev && res.run > res.prev ? ' · 🆕 최고 기록' : ''}</span>`
+        : '';
+      const stampHtml = `<span class="slant-badge bg-emerald-400 px-2.5 sm:px-3 py-0.5 text-[11px] sm:text-xs font-black text-slate-950"><span>✓ MISSION COMPLETE</span></span>${resHtml}`;
+
+      return `
+        <section>
+          ${renderPhaseBar(ep, 'CLEAR')}
+          ${renderVisualNovelStage(
+            line,
+            state.clearStep,
+            ep.clearDialogue.length,
+            nextAction,
+            nextLabel,
+            stampHtml
+          )}
+        </section>
+      `;
+    }
+
+    function renderEnding() {
+      syncDisplayScore();
+      const info = finalRankInfo();
+      const rank = info.rank;
+      const rankColor = rank === 'S' ? 'from-amber-300 via-yellow-300 to-cyan-300' : rank === 'A' ? 'from-cyan-300 to-violet-300' : rank === 'B' ? 'from-emerald-300 to-sky-300' : 'from-sky-300 to-slate-200';
+      const rankTitle = info.title;
+      const safeName = (state.playerName || '').replace(/"/g, '&quot;');
+
+      return `
+        <section class="relative overflow-hidden rounded-lg border border-amber-400/50 shadow-2xl">
+          <div class="absolute inset-0 bg-cover bg-center" style="background-image:url('${BACKGROUNDS.library.img}');"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/88 to-slate-950/65"></div>
+
+          <div class="relative z-10 p-5 sm:p-8 text-center space-y-5">
+            <div>
+              <span class="slant-badge bg-amber-400 px-4 py-1 text-xs font-black text-slate-950">
+                <span>ALL MISSIONS COMPLETE · 4부작 완결</span>
+              </span>
+              <h1 class="mt-3 font-display text-2xl sm:text-4xl lg:text-5xl text-white">방과 후 해결사 3인방: 완결!</h1>
+              <p class="mt-2 text-xs sm:text-base text-slate-200">
+                급식실, 해바라기 빵집, 초록빛 공원, 햇살 도서관까지 모두 지켜낸 최고의 그림그래프 마스터!
+              </p>
+            </div>
+
+            <div class="mx-auto flex max-w-lg flex-col sm:flex-row items-center justify-around gap-4 rounded-xl border border-cyan-400/50 bg-slate-950/90 p-4 sm:p-5">
+              <div>
+                <div class="text-xs font-bold text-slate-400">최종 해결사 랭크</div>
+                <div class="font-display text-6xl bg-gradient-to-b ${rankColor} bg-clip-text text-transparent leading-none mt-1">${rank}</div>
+                <div class="text-[11px] font-bold text-amber-300 mt-1">${rankTitle}</div>
+              </div>
+              <div class="text-left space-y-1.5 text-xs sm:text-sm">
+                <div>최종 싱크로 점수: <strong class="text-cyan-300 text-base sm:text-lg tabular-nums">${state.score.toLocaleString()}</strong> <span class="text-slate-400">/ 만점 ${info.max.toLocaleString()} (${info.pct}%)</span></div>
+                <div>최고 연속 콤보: <strong class="text-amber-300 tabular-nums">${state.maxCombo}x</strong></div>
+                <div>해결한 사건: <strong class="text-emerald-300">${state.clearedEpisodes.size} / ${EPISODES.length} 완료</strong></div>
+                <div class="text-[11px] text-slate-400">랭크 기준: S 90% 이상 · A 75% · B 60% · C 그 아래<br/>에피소드를 다시 풀면 더 높은 점수로 바뀌어요!</div>
+              </div>
+            </div>
+
+            <!-- Player Name Input + Save Rank Card PNG -->
+            <div class="mx-auto max-w-lg rounded-lg border border-violet-400/40 bg-slate-950/85 p-3.5 sm:p-4 space-y-3">
+              <div class="text-xs font-bold text-violet-200">📸 내 이름이 적힌 해결사 랭크 인증서 이미지로 저장해 보세요!</div>
+              <div class="flex flex-col sm:flex-row gap-2.5">
+                <input id="rank-name-input" type="text" maxlength="14" value="${safeName}" placeholder="요원 이름 입력 (예: 김민수)" class="flex-1 rounded border border-slate-600 bg-slate-900 px-3.5 py-2 text-sm font-bold text-white placeholder-slate-500 focus:border-cyan-400 focus:outline-none" />
+                <button data-action="save-rank-image" class="slant-btn glow-cyan bg-gradient-to-r from-amber-400 via-yellow-400 to-cyan-400 px-5 py-2.5 text-xs sm:text-sm font-black text-slate-950 shrink-0">
+                  <span>📸 랭크 카드 이미지 저장</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Box-Free Trio Celebrating Together -->
+            <div class="relative mx-auto flex h-[225px] sm:h-[285px] max-w-lg items-end justify-center pt-4">
+              <img src="${CHARACTERS.taeo.sprites.cheer}" alt="태오" class="absolute left-0 bottom-0 h-[84%] w-auto object-contain object-bottom drop-shadow-[0_10px_20px_rgba(0,0,0,0.75)] anim-bounce" />
+              <img src="${CHARACTERS.seoyoon.sprites.smile}" alt="서윤" class="absolute right-0 bottom-0 h-[86%] w-auto object-contain object-bottom drop-shadow-[0_10px_20px_rgba(0,0,0,0.75)] anim-enter" />
+              <img src="${CHARACTERS.hangyeol.sprites.base}" alt="한결" class="relative z-10 h-[92%] w-auto object-contain object-bottom drop-shadow-[0_12px_25px_rgba(0,229,255,0.4)] anim-enter" />
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3 pt-1">
+              <button data-action="restart-all" class="slant-btn bg-gradient-to-r from-cyan-400 to-sky-400 px-5 sm:px-6 py-2.5 sm:py-3 text-xs sm:text-sm font-black text-slate-950">
+                <span>🔄 처음부터 새로 도전하기</span>
+              </button>
+              <button data-action="go-home" class="slant-btn border border-violet-400/60 bg-violet-500/25 px-5 sm:px-6 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-violet-100">
+                <span>타이틀 화면으로</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function loadImgAsync(src) {
+      return new Promise((resolve) => {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = () => resolve(null);
+        im.src = src;
+      });
+    }
+
+    async function generateAndSaveRankImage(noImages = false) {
+      const inputEl = document.getElementById('rank-name-input');
+      if (inputEl) state.playerName = inputEl.value.trim();
+      const agentName = state.playerName || '방과 후 해결사';
+      syncDisplayScore();
+      const info = finalRankInfo();
+      const rank = info.rank;
+      const rankTitle = info.title;
+      try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+      const today = new Date();
+      const dateStr = `${today.getFullYear()}.${String(today.getMonth() + 1).padStart(2, '0')}.${String(today.getDate()).padStart(2, '0')}`;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200;
+      canvas.height = 675;
+      const ctx = canvas.getContext('2d');
+
+      // 파일로 직접 연 경우(file://) 그림을 그리면 캔버스 저장이 막히므로, 그때는 그림 없이 다시 만든다
+      const [bgIm, taeoIm, seoIm, hanIm] = noImages ? [null, null, null, null] : await Promise.all([
+        loadImgAsync(BACKGROUNDS.library.img),
+        loadImgAsync(CHARACTERS.taeo.sprites.cheer),
+        loadImgAsync(CHARACTERS.seoyoon.sprites.smile),
+        loadImgAsync(CHARACTERS.hangyeol.sprites.base)
+      ]);
+
+      // Background
+      ctx.fillStyle = '#090d18';
+      ctx.fillRect(0, 0, 1200, 675);
+      if (bgIm) {
+        ctx.save();
+        ctx.globalAlpha = 0.42;
+        ctx.drawImage(bgIm, 0, 0, 1200, 675);
+        ctx.restore();
+      }
+
+      // Stylish dark tactical gradient overlay
+      const grad = ctx.createLinearGradient(0, 0, 1200, 675);
+      grad.addColorStop(0, 'rgba(9, 13, 24, 0.94)');
+      grad.addColorStop(0.55, 'rgba(13, 20, 40, 0.80)');
+      grad.addColorStop(1, 'rgba(9, 13, 24, 0.55)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1200, 675);
+
+      // Subtle cyan grid lines
+      ctx.strokeStyle = 'rgba(0, 229, 255, 0.08)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < 1200; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 675); ctx.stroke(); }
+      for (let y = 0; y < 675; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1200, y); ctx.stroke(); }
+
+      // Neon border frame
+      ctx.strokeStyle = '#00e5ff';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(20, 20, 1160, 635);
+
+      // Draw 3 Characters on Right Side (box-free!)
+      const drawFitBottom = (im, cx, bottomY, targetH) => {
+        if (!im) return;
+        const w = im.width * (targetH / im.height);
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.7)';
+        ctx.shadowBlur = 22;
+        ctx.drawImage(im, cx - w / 2, bottomY - targetH, w, targetH);
+        ctx.restore();
+      };
+      drawFitBottom(taeoIm, 730, 650, 455);
+      drawFitBottom(seoIm, 1055, 650, 465);
+      drawFitBottom(hanIm, 895, 655, 515);
+
+      // Left Side Certificate Info
+      // Top slanted badge
+      ctx.save();
+      ctx.fillStyle = '#00e5ff';
+      ctx.beginPath();
+      ctx.font = '900 20px "Noto Sans KR", sans-serif';
+      const badgeText = '초등 3학년 수학 6단원 · 그림그래프 대작전';
+      const badgeRight = Math.max(410, 70 + ctx.measureText(badgeText).width + 30);
+      ctx.moveTo(64, 62); ctx.lineTo(badgeRight, 62); ctx.lineTo(badgeRight - 18, 100); ctx.lineTo(46, 100);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#090d18';
+      ctx.fillText(badgeText, 70, 88);
+      ctx.restore();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 46px "Noto Sans KR", sans-serif';
+      ctx.fillText('방과 후 해결사 3인방', 62, 165);
+
+      ctx.fillStyle = '#c084fc';
+      ctx.font = '700 24px "Noto Sans KR", sans-serif';
+      ctx.fillText(`인증 요원: ${agentName}`, 64, 212);
+
+      // Rank card box
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+      ctx.strokeStyle = 'rgba(255, 191, 36, 0.75)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(60, 245, 520, 240, 14);
+      } else {
+        // 오래된 사파리(아이패드)용: 둥근 사각형 직접 그리기
+        const x = 60, y = 245, w = 520, h = 240, r = 14;
+        ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+      }
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '700 18px "Noto Sans KR", sans-serif';
+      ctx.fillText('FINAL SOLVER RANK', 92, 286);
+
+      const rGrad = ctx.createLinearGradient(0, 300, 0, 450);
+      if (rank === 'S') { rGrad.addColorStop(0, '#fde047'); rGrad.addColorStop(1, '#00e5ff'); }
+      else if (rank === 'A') { rGrad.addColorStop(0, '#00e5ff'); rGrad.addColorStop(1, '#c084fc'); }
+      else { rGrad.addColorStop(0, '#34d399'); rGrad.addColorStop(1, '#38bdf8'); }
+      ctx.fillStyle = rGrad;
+      ctx.font = '900 132px "Black Han Sans", "Noto Sans KR", sans-serif';
+      ctx.fillText(rank, 96, 426);
+
+      // Stats beside Rank
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = '900 22px "Noto Sans KR", sans-serif';
+      ctx.fillText(rankTitle, 250, 315);
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '700 21px "Noto Sans KR", sans-serif';
+      ctx.fillText(`싱크로 점수 : ${state.score.toLocaleString()}점 (${info.pct}%)`, 250, 362);
+      ctx.fillText(`최고 콤보 : ${state.maxCombo}x`, 250, 400);
+      ctx.fillText(`해결한 사건 : ${state.clearedEpisodes.size} / ${EPISODES.length} 완료`, 250, 438);
+
+      // Footer
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 18px "Noto Sans KR", sans-serif';
+      ctx.fillText(`발급일: ${dateStr}  |  AFTER-SCHOOL SOLVERS: PICTOGRAPH OPS`, 62, 545);
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '700 20px "Noto Sans KR", sans-serif';
+      ctx.fillText('“흩어진 숫자 속에 정답이 숨어 있어! 그림그래프 마스터 달성!”', 62, 595);
+
+      let dataUrl;
+      try {
+        dataUrl = canvas.toDataURL('image/png');
+      } catch (e) {
+        if (!noImages) return generateAndSaveRankImage(true);
+        showToast('이 환경에서는 이미지를 만들 수 없어요. 화면을 캡처해 주세요!', 'rose');
+        return;
+      }
+      const fileName = `방과후_해결사_랭크카드_${rank}.png`;
+
+      // Trigger download
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      SFX.success();
+      fireConfetti();
+      showToast('랭크 카드 이미지가 저장되었습니다!', 'emerald');
+
+      // Also show preview modal so mobile/tablet users can long-press save if needed
+      openModal('📸 나의 해결사 랭크 카드 (저장 완료)', `
+        <div class="space-y-3 text-center">
+          <img src="${dataUrl}" alt="해결사 랭크 카드" class="w-full rounded-lg border border-cyan-400/50 shadow-xl" />
+          <p class="text-xs text-slate-300">자동 다운로드가 시작되었습니다. 모바일·태블릿에서는 위 이미지를 길게 눌러서도 저장할 수 있습니다.</p>
+          <a href="${dataUrl}" download="${fileName}" class="inline-block slant-btn bg-cyan-400 px-5 py-2 text-xs sm:text-sm font-black text-slate-950">
+            <span>⬇ 다시 다운로드 (${fileName})</span>
+          </a>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 8. MODALS
+    // =========================================================================
+    function openModal(title, html) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      const ov = document.getElementById('modal-overlay');
+      ov.classList.remove('hidden');
+      ov.classList.add('flex');
+    }
+
+    function closeModal() {
+      const ov = document.getElementById('modal-overlay');
+      ov.classList.add('hidden');
+      ov.classList.remove('flex');
+    }
+
+    function showEpisodesModal() {
+      SFX.click();
+      const html = `
+        <div class="space-y-2.5 sm:space-y-3">
+          <button data-action="start-tutorial" class="w-full rounded-lg border border-violet-400/50 bg-violet-500/15 p-3.5 text-left hover:bg-violet-500/25 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] sm:text-xs font-black text-violet-300">TUTORIAL · 30초 속성 학습</div>
+              <div class="text-sm sm:text-base font-black text-white">서윤의 그림그래프 기본 브리핑 (10·1 단위)</div>
+            </div>
+            <span class="shrink-0 text-xs font-black text-violet-200">시작 ▶</span>
+          </button>
+          ${EPISODES.map((ep, i) => {
+            const unlocked = isEpisodeUnlocked(i);
+            const cleared = state.clearedEpisodes.has(ep.id);
+            return `
+            <button data-action="start-ep" data-ep="${i}" class="w-full rounded-lg border p-3.5 text-left flex items-center justify-between gap-3 ${unlocked ? 'border-slate-700 bg-slate-900/90 hover:border-cyan-400' : 'border-slate-800 bg-slate-950/60 opacity-60 cursor-not-allowed'}">
+              <div>
+                <div class="text-[11px] sm:text-xs font-black ${unlocked ? 'text-cyan-300' : 'text-slate-500'}">${ep.code} · ${ep.category}</div>
+                <div class="text-sm sm:text-base font-black ${unlocked ? 'text-white' : 'text-slate-400'}">${ep.title}</div>
+                <div class="text-xs text-slate-400 mt-0.5">${unlocked ? `📍 ${BACKGROUNDS[ep.mainBg].name}` : `🔒 EPISODE 0${i} 클리어 후 열림`}</div>
+              </div>
+              <span class="shrink-0 rounded px-2.5 py-1 text-xs font-black ${cleared ? 'bg-emerald-500/20 text-emerald-300' : unlocked ? 'bg-cyan-500/20 text-cyan-300' : 'bg-slate-800 text-slate-500'}">
+                ${cleared ? '✓ 새 문제 재도전' : unlocked ? '출동 ▶' : '🔒 잠김'}
+              </span>
+            </button>
+          `;
+          }).join('')}
+          <button data-action="go-ending" class="w-full rounded-lg border p-3 text-left flex items-center justify-between gap-2 ${isEndingUnlocked() ? 'border-amber-400/50 bg-amber-500/15 hover:bg-amber-500/25' : 'border-slate-800 bg-slate-950/60 opacity-60 cursor-not-allowed'}">
+            <div>
+              <div class="text-[11px] sm:text-xs font-black ${isEndingUnlocked() ? 'text-amber-300' : 'text-slate-500'}">FINAL RANK CARD</div>
+              <div class="text-sm sm:text-base font-black ${isEndingUnlocked() ? 'text-white' : 'text-slate-400'}">🏆 최종 랭크 확인 & 이미지 저장 화면</div>
+            </div>
+            <span class="shrink-0 text-xs font-black ${isEndingUnlocked() ? 'text-amber-200' : 'text-slate-500'}">${isEndingUnlocked() ? '열기 ▶' : '🔒 4단계 완주 시'}</span>
+          </button>
+        </div>
+      `;
+      openModal('에피소드 선택 (자유 이동)', html);
+    }
+
+    function showTeamModal() {
+      SFX.click();
+      const chars = [CHARACTERS.hangyeol, CHARACTERS.seoyoon, CHARACTERS.taeo];
+      const html = `
+        <div class="grid gap-3.5 sm:grid-cols-3">
+          ${chars.map(c => {
+            const altPose = Object.keys(c.sprites)[1];
+            return `
+              <div class="rounded-lg border bg-gradient-to-b from-slate-900/60 to-slate-950/95 p-3 flex flex-col items-center text-center" style="border-color:${c.borderHex}66;">
+                <div class="h-44 sm:h-48 flex items-end justify-center gap-1 pt-2">
+                  <img src="${c.sprites.base}" alt="${c.name}" class="h-40 object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.7)]" />
+                  <img src="${c.sprites[altPose]}" alt="${c.name} 표정" class="h-32 object-contain opacity-90 drop-shadow-[0_6px_12px_rgba(0,0,0,0.7)]" />
+                </div>
+                <div class="mt-2 text-base font-black text-white">${c.name}</div>
+                <div class="text-[11px] font-bold" style="color:${c.color}">${c.role}</div>
+                <p class="mt-1.5 text-xs text-slate-300 leading-relaxed">${c.bio}</p>
+                <div class="mt-2 text-[11px] italic text-slate-400">“${c.quote}”</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+      openModal('방과 후 해결사 3인방 도감 (전신·표정)', html);
+    }
+
+    // =========================================================================
+    // 9. GRAPH VALIDATION LOGIC
+    // =========================================================================
+    function validateGraph() {
+      const ep = EPISODES[state.epIndex];
+      const newErrors = {};
+      let allValid = true;
+
+      ep.items.forEach(item => {
+        const icons = state.graphData[item.id] || [];
+        const sum = icons.reduce((a, b) => a + b, 0);
+        const count10 = icons.filter(v => v === 10).length;
+        const count1 = icons.filter(v => v === 1).length;
+
+        if (sum !== item.value) {
+          allValid = false;
+          if (sum < item.value) {
+            newErrors[item.id] = `지금 합계는 ${sum}${ep.unitLabel}이야. 목표(${item.value}${ep.unitLabel})보다 ${item.value - sum}만큼 더 필요해!`;
+          } else {
+            newErrors[item.id] = `지금 합계는 ${sum}${ep.unitLabel}이야. 목표(${item.value}${ep.unitLabel})보다 ${sum - item.value}만큼 넘쳤어! 그림을 눌러 지워 봐.`;
+          }
+        } else {
+          const has100 = ep.units.some(u => u.value === 100);
+          if (count1 >= 10) {
+            allValid = false;
+            newErrors[item.id] = `총 수(${item.value})는 맞았어! 그런데 작은 그림 10개는 한 단계 더 큰 그림 1개로 바꿔 나타내면 훨씬 깔끔해!`;
+          } else if (has100 && count10 >= 10) {
+            allValid = false;
+            newErrors[item.id] = `총 수(${item.value})는 맞았어! 그런데 중형 그림 10개는 특대 그림 1개로 바꿔 나타내자!`;
+          }
+        }
+      });
+
+      state.rowErrors = newErrors;
+
+      if (allValid) {
+        SFX.success();
+        addScore(300, true);
+        fireConfetti();
+        showToast('완벽한 그림그래프 완성! +300점 · 추리 단계로 이동!', 'emerald');
+        state.screen = 'QUIZ';
+        state.quizIndex = 0;
+        state.quizAnswered = false;
+        state.quizSelected = null;
+        state.quizHint = '';
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        SFX.error();
+        deductScore(50);
+        showToast('오답! -50점 감점 · 빨간색으로 표시된 줄을 서윤의 힌트에 맞춰 고쳐 보세요!', 'rose');
+        render();
+      }
+    }
+
+    // =========================================================================
+    // 10. MAIN RENDER & EVENT DELEGATION
+    // =========================================================================
+    function render() {
+      const root = document.getElementById('app-root');
+      let html = '';
+      switch (state.screen) {
+        case 'TITLE':    html = renderTitle(); break;
+        case 'TUTORIAL': html = renderTutorial(); break;
+        case 'BRIEFING': html = renderBriefing(); break;
+        case 'COLLECT':  html = renderCollect(); break;
+        case 'GRAPH':    html = renderGraph(); break;
+        case 'QUIZ':     html = renderQuiz(); break;
+        case 'CLEAR':    html = renderClear(); break;
+        case 'ENDING':   html = renderEnding(); break;
+      }
+      root.innerHTML = html;
+      if (document.activeElement && typeof document.activeElement.blur === 'function' && document.activeElement.tagName !== 'INPUT') {
+        document.activeElement.blur();
+      }
+      updateHUD();
+    }
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn || btn.disabled) return;
+      const action = btn.dataset.action;
+
+      if (action === 'start-tutorial') {
+        startTutorial();
+      } else if (action === 'start-ep') {
+        startEpisode(Number(btn.dataset.ep));
+      } else if (action === 'clear-next-ep') {
+        startEpisode(state.epIndex + 1);
+      } else if (action === 'go-home') {
+        SFX.click();
+        discardActiveStageRun();
+        state.screen = 'TITLE';
+        render();
+      } else if (action === 'go-ending') {
+        if (!isEndingUnlocked()) {
+          SFX.error();
+          showToast('4단계까지 모두 클리어하면 최종 랭크 카드가 열립니다!', 'amber');
+          return;
+        }
+        closeModal();
+        SFX.success();
+        fireConfetti();
+        state.screen = 'ENDING';
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (action === 'save-rank-image') {
+        generateAndSaveRankImage();
+      } else if (action === 'restart-all') {
+        SFX.click();
+        openModal('🔄 처음부터 새로 도전할까요?', `
+          <div class="space-y-4">
+            <p class="text-sm sm:text-base text-slate-200 leading-relaxed">지금까지 모은 <strong class="text-cyan-300">점수·콤보·클리어 기록이 모두 지워지고</strong>, 새로운 숫자로 처음부터 다시 시작해요.</p>
+            <div class="flex flex-wrap justify-end gap-2.5">
+              <button data-action="close-modal" class="rounded border border-slate-600 bg-slate-800 px-4 py-2 text-xs sm:text-sm font-bold text-slate-200 hover:bg-slate-700">취소</button>
+              <button data-action="restart-all-confirm" class="slant-btn bg-gradient-to-r from-rose-400 to-amber-400 px-5 py-2 text-xs sm:text-sm font-black text-slate-950"><span>네, 기록을 지우고 다시 할래요</span></button>
+            </div>
+          </div>
+        `);
+      } else if (action === 'close-modal') {
+        SFX.click();
+        closeModal();
+      } else if (action === 'restart-all-confirm') {
+        SFX.click();
+        closeModal();
+        state.score = 0;
+        state.stageScores = {};
+        state.activeStageKey = null;
+        state.runScore = 0;
+        state.combo = 0;
+        state.maxCombo = 0;
+        state.clearedEpisodes = new Set();
+        state.tutDone = false;
+        state.tutIcons = [];
+        state.lastStageResult = null;
+        randomizeAllEpisodes();
+        saveProgress();
+        state.screen = 'TITLE';
+        showToast('새로운 랜덤 문제로 처음부터 다시 시작합니다!', 'cyan');
+        render();
+      }
+      else if (['tut-add', 'tut-remove', 'tut-clear', 'tut-check'].includes(action) && state.tutDone) {
+        SFX.click();
+        showToast('연습 미션 완료! 이제 에피소드 1로 출동해 볼까?', 'emerald');
+      }
+      else if (action === 'tut-add') {
+        const val = Number(btn.dataset.val);
+        const curSum = state.tutIcons.reduce((a, b) => a + b, 0);
+        if (curSum + val > state.tutTarget) {
+          SFX.error();
+          deductScore(10);
+          showToast(`목표(${state.tutTarget}명)보다 커졌어요! -10점 감점 · 그림 크기를 잘 확인해 보세요.`, 'rose');
+          render();
+          return;
+        }
+        if (state.tutIcons.length < 20) {
+          state.tutIcons.push(val);
+          state.tutIcons.sort((a, b) => b - a);
+          SFX.addIcon(val);
+          state.tutDone = false;
+          render();
+        }
+      } else if (action === 'tut-remove') {
+        const idx = Number(btn.dataset.idx);
+        state.tutIcons.splice(idx, 1);
+        SFX.removeIcon();
+        state.tutDone = false;
+        render();
+      } else if (action === 'tut-clear') {
+        state.tutIcons = [];
+        state.tutDone = false;
+        SFX.removeIcon();
+        render();
+      } else if (action === 'tut-check') {
+        const sum = state.tutIcons.reduce((a, b) => a + b, 0);
+        const smalls = state.tutIcons.filter(v => v === 1).length;
+        const target = state.tutTarget;
+        const t10 = Math.floor(target / 10);
+        const t1 = target % 10;
+        if (sum === target && smalls < 10) {
+          state.tutDone = true;
+          SFX.success();
+          addScore(100, true);
+          commitActiveStageScore();
+          fireConfetti();
+          showToast(`정답! 큰 그림 ${t10}개 + 작은 그림 ${t1}개 = ${target}명!`, 'emerald');
+          render();
+        } else if (sum === target && smalls >= 10) {
+          SFX.error();
+          deductScore(10);
+          showToast(`${target}명은 맞지만 작은 그림 10개는 큰 그림 1개로 바꿔 봐! (-10점)`, 'amber');
+        } else {
+          SFX.error();
+          deductScore(10);
+          showToast(`지금은 ${sum}명이야! -10점 감점 · 큰 그림 ${t10}개와 작은 그림 ${t1}개로 맞춰 봐!`, 'rose');
+        }
+      }
+      else if (action === 'next-briefing') {
+        const ep = EPISODES[state.epIndex];
+        if (state.dialogueStep < ep.briefing.length - 1) {
+          state.dialogueStep += 1;
+          const nextLine = ep.briefing[state.dialogueStep];
+          if (nextLine.bg !== state.lastBgKey) {
+            state.lastBgKey = nextLine.bg;
+            state.locationJustChanged = true;
+            SFX.locationShift();
+          } else {
+            state.locationJustChanged = false;
+            if (nextLine.shot === 'closeup') SFX.cutin();
+            else SFX.click();
+          }
+          render();
+        } else {
+          SFX.click();
+          state.screen = 'COLLECT';
+          render();
+        }
+      } else if (action === 'skip-briefing') {
+        SFX.click();
+        state.screen = 'COLLECT';
+        render();
+      }
+      else if (action === 'next-clear-line') {
+        const ep = EPISODES[state.epIndex];
+        if (state.clearStep < ep.clearDialogue.length - 1) {
+          const prevBg = ep.clearDialogue[state.clearStep].bg;
+          state.clearStep += 1;
+          const nextLine = ep.clearDialogue[state.clearStep];
+          if (nextLine.bg !== prevBg) {
+            state.locationJustChanged = true;
+            SFX.locationShift();
+          } else {
+            state.locationJustChanged = false;
+            if (nextLine.shot === 'closeup') SFX.cutin();
+            else SFX.click();
+          }
+          render();
+        }
+      }
+      else if (action === 'scan-item') {
+        const id = btn.dataset.id;
+        if (!state.scannedIds.has(id)) {
+          state.scannedIds.add(id);
+          SFX.scan();
+          addScore(50, true);
+          const ep = EPISODES[state.epIndex];
+          const item = ep.items.find(x => x.id === id);
+          showToast(`${item.name} 데이터 수집 완료! (${item.value}${ep.unitLabel})`, 'cyan');
+          render();
+        }
+      } else if (action === 'go-graph') {
+        SFX.click();
+        state.screen = 'GRAPH';
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      else if (action === 'toggle-hint') {
+        SFX.click();
+        state.showHintNumbers = !state.showHintNumbers;
+        render();
+      } else if (action === 'graph-add') {
+        const id = btn.dataset.id;
+        const val = Number(btn.dataset.val);
+        const ep = EPISODES[state.epIndex];
+        const targetItem = ep.items.find(x => x.id === id);
+        const list = state.graphData[id] || [];
+        const curSum = list.reduce((a, b) => a + b, 0);
+        if (targetItem && curSum + val > targetItem.value) {
+          SFX.error();
+          deductScore(10);
+          showToast(`목표(${targetItem.value}${ep.unitLabel})를 넘겼어요! -10점 감점 · 알맞은 크기의 그림을 고르세요.`, 'rose');
+          render();
+          return;
+        }
+        if (list.length >= 25) {
+          SFX.error();
+          deductScore(10);
+          showToast('그림이 너무 많아요! -10점 감점 · 더 큰 크기의 그림을 사용해 보세요.', 'amber');
+          return;
+        }
+        list.push(val);
+        state.graphData[id] = list;
+        delete state.rowErrors[id];
+        SFX.addIcon(val);
+        render();
+      } else if (action === 'graph-remove') {
+        const id = btn.dataset.id;
+        const idx = Number(btn.dataset.idx);
+        state.graphData[id].splice(idx, 1);
+        delete state.rowErrors[id];
+        SFX.removeIcon();
+        render();
+      } else if (action === 'graph-clear') {
+        const id = btn.dataset.id;
+        state.graphData[id] = [];
+        delete state.rowErrors[id];
+        SFX.removeIcon();
+        render();
+      } else if (action === 'graph-submit') {
+        validateGraph();
+      }
+      else if (action === 'quiz-answer') {
+        const idx = Number(btn.dataset.idx);
+        const ep = EPISODES[state.epIndex];
+        const q = ep.quizzes[state.quizIndex];
+        if (idx === q.correctIndex) {
+          state.quizAnswered = true;
+          state.quizSelected = idx;
+          state.quizHint = '';
+          SFX.success();
+          addScore(200, true);
+          showToast('정답! 예리한 그림그래프 추리! +200점', 'emerald');
+          render();
+        } else {
+          SFX.error();
+          deductScore(40);
+          state.quizHint = q.hint;
+          showToast('오답! -40점 감점 · 서윤의 힌트를 보고 다시 골라 보세요.', 'rose');
+          render();
+        }
+      } else if (action === 'quiz-next') {
+        SFX.click();
+        const ep = EPISODES[state.epIndex];
+        if (state.quizIndex < ep.quizzes.length - 1) {
+          state.quizIndex += 1;
+          state.quizAnswered = false;
+          state.quizSelected = null;
+          state.quizHint = '';
+          render();
+        } else {
+          state.clearedEpisodes.add(ep.id);
+          commitActiveStageScore();
+          SFX.success();
+          fireConfetti();
+          state.screen = 'CLEAR';
+          state.clearStep = 0;
+          state.locationJustChanged = false;
+          render();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+    });
+
+    document.getElementById('btn-home').addEventListener('click', () => {
+      SFX.click();
+      discardActiveStageRun();
+      state.screen = 'TITLE';
+      render();
+    });
+    document.getElementById('btn-episodes').addEventListener('click', showEpisodesModal);
+    document.getElementById('btn-team').addEventListener('click', showTeamModal);
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      SFX.muted = !SFX.muted;
+      document.getElementById('btn-sound').textContent = SFX.muted ? '🔇' : '🔊';
+      showToast(SFX.muted ? '효과음 꺼짐' : '효과음 켜짐', 'cyan');
+    });
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    document.getElementById('modal-overlay').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeModal();
+    });
+    document.getElementById('ep-splash-root').addEventListener('click', hideEpisodeSplash);
+
+    document.addEventListener('keydown', (e) => {
+      if ((state.screen === 'BRIEFING' || state.screen === 'CLEAR') && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        const btn = document.querySelector('[data-action="next-briefing"], [data-action="next-clear-line"], [data-action="clear-next-ep"], .vn-dialogue-box [data-action="go-ending"]');
+        if (btn) btn.click();
+      }
+    });
+
+    window.addEventListener('load', () => {
+      loadProgress();
+      randomizeAllEpisodes();
+      render();
+    });
+  </script>
+</body>
+</html>
